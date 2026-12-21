@@ -1,0 +1,23 @@
+[Unit]
+Description=RAJAWALI · Nusa Adventure Park (ASP.NET Core MVC)
+After=network.target rajawali-postgres.service
+Requires=rajawali-postgres.service
+
+[Service]
+Type=simple
+User=restart
+Group=restart
+WorkingDirectory=/home/restart/rajawali/publish
+EnvironmentFile=/home/restart/rajawali/.env
+Environment=ASPNETCORE_ENVIRONMENT=Production
+Environment=ASPNETCORE_URLS=http://127.0.0.1:3960
+Environment=DOTNET_CLI_TELEMETRY_OPTOUT=1
+ExecStart=/usr/bin/dotnet /home/restart/rajawali/publish/Rajawali.Web.dll
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=rajawali-web
+
+[Install]
+WantedBy=multi-user.target

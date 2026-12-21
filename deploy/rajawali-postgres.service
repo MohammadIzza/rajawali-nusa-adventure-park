@@ -1,0 +1,20 @@
+[Unit]
+Description=PostgreSQL untuk RAJAWALI (instance terpisah, port 55434)
+After=network.target
+
+[Service]
+Type=forking
+User=restart
+Group=restart
+Environment=PGDATA=/home/restart/.local/share/rajawali/postgres
+ExecStartPre=/bin/mkdir -p /home/restart/.local/run/rajawali
+ExecStart=/usr/lib/postgresql/16/bin/pg_ctl start -D /home/restart/.local/share/rajawali/postgres -w -t 60 -l /home/restart/.local/share/rajawali/pg.log -o "-p 55434 -k /home/restart/.local/run/rajawali -h 127.0.0.1"
+ExecStop=/usr/lib/postgresql/16/bin/pg_ctl stop -D /home/restart/.local/share/rajawali/postgres -m fast -w -t 60
+ExecReload=/usr/lib/postgresql/16/bin/pg_ctl reload -D /home/restart/.local/share/rajawali/postgres
+TimeoutStartSec=90
+TimeoutStopSec=90
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
