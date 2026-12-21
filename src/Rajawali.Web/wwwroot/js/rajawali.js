@@ -107,8 +107,12 @@
   /* ── Halaman masuk: tombol akun demo mengisi ID ──────────────────────────────────────────── */
   function akunDemo() {
     document.querySelectorAll("[data-isi-id]").forEach((b) => b.addEventListener("click", () => {
-      document.getElementById("id").value = b.dataset.isiId;
-      document.getElementById("sandi").focus();
+      const id = document.getElementById("id"), sandi = document.getElementById("sandi");
+      id.value = b.dataset.isiId;
+      if (b.dataset.isiSandi) sandi.value = b.dataset.isiSandi;
+      // Tandai akun yang dipilih, lalu arahkan fokus ke tombol Masuk supaya cukup tekan Enter.
+      document.querySelectorAll("[data-isi-id]").forEach((x) => x.classList.toggle("text-dark-75", x === b));
+      (sandi.value ? id.form.querySelector('button[type="submit"]') : sandi).focus();
     }));
   }
 
