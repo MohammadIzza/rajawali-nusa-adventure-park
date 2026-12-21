@@ -160,10 +160,16 @@
     });
   }
 
+  /* ── Halaman masuk: mulai animasi "mekar" ilustrasi setelah halaman dilukis ───────────────── */
+  function hero() {
+    const h = document.querySelector(".raja-hero");
+    if (h) requestAnimationFrame(() => requestAnimationFrame(() => (h.dataset.siap = "true")));
+  }
+
   function mulai() {
     const t = document.body.dataset.toast;
     if (t) toast(t, document.body.dataset.toastJenis || "berhasil");
-    pemantau(); checklist(); konfirmasi(); kirimSekali(); akunDemo(); peranOperator(); grafik();
+    pemantau(); checklist(); konfirmasi(); kirimSekali(); akunDemo(); peranOperator(); grafik(); hero();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mulai); else mulai();
 })();
