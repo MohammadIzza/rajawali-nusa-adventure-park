@@ -96,5 +96,5 @@ CREATE TABLE IF NOT EXISTS pengunjung_harian (
   jumlah_pengunjung   INT NOT NULL CHECK (jumlah_pengunjung >= 0)
 );
 
--- Wahana_Sempat_Tutup tidak disimpan: dihitung saat dibaca (src/lib/data.ts, pengunjungHarian)
+-- Wahana_Sempat_Tutup tidak disimpan: dihitung saat dibaca (Services/DataRajawali.cs, PengunjungHarianAsync)
 -- sebagai jumlah wahana berbeda yang punya laporan kerusakan pada tanggal itu, menurut zona APP_TZ.
