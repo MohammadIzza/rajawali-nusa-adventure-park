@@ -37,5 +37,12 @@
 .raja-masuk {background-color: #EEF0F8; background-repeat: no-repeat; background-position: center top; background-size: 100% 50vh}
 @media (max-width: 991.98px) {.raja-masuk {background-size: auto 45vh}}
 .raja-masuk__kartu {width: 100%; max-width: 440px; border-radius: 1rem}
+/* Halaman masuk tidak bisa digulir: tinggi pas satu layar (dvh mengikuti bilah alamat ponsel). */
+html:has(.raja-masuk), .raja-masuk {height: 100%; overflow: hidden; overscroll-behavior: none}
+.raja-masuk__layar {height: 100vh; height: 100dvh}
+@media (max-height: 700px) {
+  .raja-masuk .form-control {padding-top: .9rem !important; padding-bottom: .9rem !important}
+  .raja-masuk .form-group {margin-bottom: 1rem}
+}
 .raja-id {text-transform: uppercase}
 .raja-id::placeholder {text-transform: none}
