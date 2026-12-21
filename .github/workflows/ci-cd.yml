@@ -1,0 +1,101 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+  DOTNET_NOLOGO: 1
+
+jobs:
+  # ── CI: build, unit test, dan smoke test dengan PostgreSQL sungguhan ─────────────────────────────
+  build-test:
+    name: Build & test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: rajawali
+          POSTGRES_PASSWORD: rajawali
+          POSTGRES_DB: rajawali
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U rajawali"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://rajawali:rajawali@localhost:5432/rajawali
+      APP_TZ: Asia/Jakarta
+      DEMO_PASSWORD: nusa2026
+      Logging__LogLevel__Default: Warning
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore
+        run: dotnet restore Rajawali.slnx
+
+      - name: Build
+        run: dotnet build Rajawali.slnx -c Release --no-restore
+
+      - name: Unit test
+        run: dotnet test Rajawali.slnx -c Release --no-build --logger "console;verbosity=normal"
+
+      - name: Publish
+        run: dotnet publish src/Rajawali.Web -c Release -o out --no-restore
+
+      - name: Smoke test — skema, seed, aplikasi menyala, login
+        run: |
+          dotnet out/Rajawali.Web.dll migrate
+          dotnet out/Rajawali.Web.dll seed
+          ASPNETCORE_URLS=http://127.0.0.1:5080 dotnet out/Rajawali.Web.dll > app.log 2>&1 &
+          for _ in $(seq 1 30); do curl -fsS -o /dev/null http://127.0.0.1:5080/healthz && break; sleep 1; done
+          curl -fsS http://127.0.0.1:5080/healthz
+          echo
+          # Masuk sebagai manajer (antiforgery token + cookie), harus dialihkan ke /dashboard.
+          token=$(curl -fsS -c jar http://127.0.0.1:5080/login | grep -oP 'name="__RequestVerificationToken" type="hidden" value="\K[^"]+' | head -1)
+          lokasi=$(curl -sS -o /dev/null -w '%{redirect_url}' -b jar -c jar \
+            --data-urlencode "__RequestVerificationToken=$token" -d id=MGR01 -d sandi=nusa2026 http://127.0.0.1:5080/login)
+          echo "login → $lokasi"
+          [[ "$lokasi" == */dashboard ]]
+          curl -fsS -b jar http://127.0.0.1:5080/dashboard | grep -q "Papan Status Wahana"
+          echo "✓ dashboard manajer tampil"
+
+      - name: Log aplikasi (bila gagal)
+        if: failure()
+        run: cat app.log || true
+
+  # ── CD: rilis main ke server lewat runner self-hosted di server itu sendiri ──────────────────────
+  deploy:
+    name: Deploy ke rajawali.heyizza.my.id
+    needs: build-test
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: [self-hosted, rajawali]
+    timeout-minutes: 15
+    environment:
+      name: production
+      url: https://rajawali.heyizza.my.id
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Rilis (publish → migrate → restart → health check, rollback bila gagal)
+        run: SKIP_TESTS=1 bash deploy/terbitkan.sh
+
+      - name: Cek dari internet
+        run: |
+          curl -fsS https://rajawali.heyizza.my.id/healthz
+          echo
