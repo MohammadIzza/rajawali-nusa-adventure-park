@@ -1,73 +1,102 @@
 @model PenggunaVm
 @{
-    ViewData["Title"] = "Akun & hak akses";
+    ViewData["Title"] = "Akun & Hak Akses";
+    ViewData["Crumb"] = "Data Induk Pengguna";
+    var warnaPeran = new Dictionary<string, string> { ["admin"] = "danger", ["manajer"] = "primary", ["bia"] = "info", ["loket"] = "warning", ["teknisi"] = "success", ["operator"] = "dark" };
 }
 <partial name="_Kepala" model="Model.Kepala" />
 
 @if (Model.Galat is not null)
 {
-    <p role="alert" class="galat-form">@Model.Galat</p>
+    <div class="alert alert-custom alert-light-danger gutter-b" role="alert"><div class="alert-icon"><i class="flaticon-warning"></i></div><div class="alert-text">@Model.Galat</div></div>
 }
 
-<section class="app-panel app-panel--plain">
-    <div class="s-faq"><div class="s__questions">
-        <details class="sb-question" style="list-style:none">
-            <summary class="sb__question" style="cursor:pointer"><span class="a-bullet-point a-bullet-point--outline a-bullet-point--blue" aria-hidden="true"></span>Tambah pengguna</summary>
-            <div class="sb__answer" style="padding-top:1rem">
-                <form method="post" action="/admin/pengguna" class="form" style="display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));align-items:end">
-                    @Html.AntiForgeryToken()
-                    <div class="form__row"><label class="t-t-sm" for="n_id">ID</label><input id="n_id" name="id" class="form__control" placeholder="mis. OP13" required maxlength="12" style="text-transform:uppercase" /></div>
-                    <div class="form__row"><label class="t-t-sm" for="n_nama">Nama</label><input id="n_nama" name="nama" class="form__control" required /></div>
-                    <div class="form__row"><label class="t-t-sm" for="n_peran">Peran</label>
-                        <select id="n_peran" name="peran" class="form__control" data-peran required>
-                            @foreach (var p in Peran.Semua) { <option value="@p">@Peran.Label(p)</option> }
-                        </select></div>
-                    <div class="form__row" data-hanya-operator><label class="t-t-sm" for="n_w">Wahana tanggungan</label>
-                        <select id="n_w" name="wahanaId" class="form__control"><option value="">—</option>
-                            @foreach (var w in Model.Wahana) { <option value="@w.Id">@w.Id · @w.Nama</option> }
-                        </select></div>
-                    <div class="form__row"><label class="t-t-sm" for="n_s">Kata sandi awal</label><input id="n_s" name="sandi" type="password" class="form__control" minlength="8" required autocomplete="new-password" /></div>
-                    <div class="form__action" style="margin:0">@Tema.Tombol("Buat akun", proses: "Membuat…", ukuran: "sm")</div>
-                </form>
-            </div>
-        </details>
-    </div></div>
-</section>
-
-<section class="app-panel">
-    <header class="app-panel__intro"><div><p class="eyebrow">Daftar akun</p><h2>@Model.Data.Count pengguna</h2></div></header>
-    <div class="tabel-gulir">
-        <table class="tabel-raja">
-            <thead><tr><th>Pengguna</th><th>Peran</th><th>Wahana</th><th>Status</th><th>Ubah</th></tr></thead>
-            <tbody>
-                @foreach (var u in Model.Data)
-                {
-                    <tr>
-                        <td><b>@u.Nama</b><br /><span class="redup" style="font-size:.78rem">@u.Id</span></td>
-                        <td>@Peran.Label(u.Peran)</td>
-                        <td>@(u.Wahana?.Nama ?? "—")</td>
-                        <td>@Tema.Pil(u.Aktif ? "Buka" : "Gagal", kecil: true, teks: u.Aktif ? "Aktif" : "Nonaktif")</td>
-                        <td>
-                            <details>
-                                <summary class="tautan-aksi" style="font-size:.75rem;padding:.3rem .7rem;list-style:none">Ubah</summary>
-                                <form method="post" action="/admin/pengguna/@u.Id" class="form" style="display:grid;gap:.6rem;margin-top:.6rem;min-width:15rem">
-                                    @Html.AntiForgeryToken()
-                                    <select name="peran" class="form__control" data-peran aria-label="Peran">
-                                        @foreach (var p in Peran.Semua) { <option value="@p" selected="@(p == u.Peran)">@Peran.Label(p)</option> }
-                                    </select>
-                                    <select name="wahanaId" class="form__control" data-hanya-operator aria-label="Wahana tanggungan">
-                                        <option value="">—</option>
-                                        @foreach (var w in Model.Wahana) { <option value="@w.Id" selected="@(w.Id == u.WahanaId)">@w.Id · @w.Nama</option> }
-                                    </select>
-                                    <input name="sandi" type="password" class="form__control" placeholder="Sandi baru (opsional)" minlength="8" autocomplete="new-password" aria-label="Sandi baru" />
-                                    <label style="display:flex;gap:.5rem;align-items:center;font-size:.85rem"><input type="checkbox" name="aktif" value="true" checked="@u.Aktif" /> Akun aktif</label>
-                                    <button class="tautan-aksi tautan-aksi--utama" type="submit">Simpan</button>
-                                </form>
-                            </details>
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
+<div class="card card-custom gutter-b">
+    <div class="card-header flex-wrap border-0 pt-6 pb-0">
+        <div class="card-title"><h3 class="card-label">Daftar Akun <span class="d-block text-muted pt-2 font-size-sm">@Model.Data.Count pengguna terdaftar</span></h3></div>
+        <div class="card-toolbar"><button type="button" class="btn btn-primary font-weight-bolder" data-toggle="modal" data-target="#modal_tambah"><i class="flaticon2-plus icon-sm"></i> Tambah Pengguna</button></div>
     </div>
-</section>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-head-custom table-head-bg table-vertical-center table-hover">
+                <thead><tr class="text-uppercase"><th class="pl-7">Pengguna</th><th>Peran</th><th>Wahana</th><th>Status</th><th class="text-right pr-7">Aksi</th></tr></thead>
+                <tbody>
+                    @foreach (var u in Model.Data)
+                    {
+                        var w = warnaPeran.GetValueOrDefault(u.Peran, "dark");
+                        <tr>
+                            <td class="pl-7 py-4">
+                                <div class="d-flex align-items-center">
+                                    <div class="symbol symbol-40 symbol-light-@w mr-4"><span class="symbol-label font-weight-bolder text-@w">@u.Nama[..1]</span></div>
+                                    <div><span class="text-dark-75 font-weight-bolder d-block font-size-lg">@u.Nama</span><span class="text-muted font-weight-bold">@u.Id</span></div>
+                                </div>
+                            </td>
+                            <td><span class="label label-inline label-light-@w font-weight-bold">@Peran.Label(u.Peran)</span></td>
+                            <td class="font-weight-bold">@(u.Wahana?.Nama ?? "—")</td>
+                            <td>@Tema.Pil(u.Aktif ? "Aktif" : "Nonaktif", kecil: true)</td>
+                            <td class="text-right pr-7">
+                                <button type="button" class="btn btn-sm btn-clean btn-icon" title="Ubah @u.Id" data-toggle="modal" data-target="#modal_@u.Id"><i class="la la-edit icon-lg"></i></button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@* Modal tambah pengguna *@
+<div class="modal fade" id="modal_tambah" tabindex="-1" role="dialog" aria-labelledby="judul_tambah" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <form class="modal-content" method="post" action="/admin/pengguna">
+            @Html.AntiForgeryToken()
+            <div class="modal-header"><h5 class="modal-title font-weight-bolder" id="judul_tambah">Tambah Pengguna</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Tutup"><i aria-hidden="true" class="ki ki-close"></i></button></div>
+            <div class="modal-body">
+                <div class="form-group"><label class="font-weight-bold" for="n_id">ID</label><input id="n_id" name="id" class="form-control form-control-solid" placeholder="mis. OP13" required maxlength="12" style="text-transform:uppercase" /></div>
+                <div class="form-group"><label class="font-weight-bold" for="n_nama">Nama lengkap</label><input id="n_nama" name="nama" class="form-control form-control-solid" required /></div>
+                <div class="form-group"><label class="font-weight-bold" for="n_peran">Peran</label>
+                    <select id="n_peran" name="peran" class="form-control form-control-solid" data-peran required>
+                        @foreach (var p in Peran.Semua) { <option value="@p">@Peran.Label(p)</option> }
+                    </select></div>
+                <div class="form-group" data-hanya-operator><label class="font-weight-bold" for="n_w">Wahana tanggungan</label>
+                    <select id="n_w" name="wahanaId" class="form-control form-control-solid"><option value="">—</option>
+                        @foreach (var w in Model.Wahana) { <option value="@w.Id">@w.Id · @w.Nama</option> }
+                    </select></div>
+                <div class="form-group mb-0"><label class="font-weight-bold" for="n_s">Kata sandi awal</label><input id="n_s" name="sandi" type="password" class="form-control form-control-solid" minlength="8" required autocomplete="new-password" /></div>
+            </div>
+            <div class="modal-footer"><button type="button" class="btn btn-light font-weight-bold" data-dismiss="modal">Batal</button><button type="submit" class="btn btn-primary font-weight-bolder">Buat Akun</button></div>
+        </form>
+    </div>
+</div>
+
+@* Modal ubah per pengguna *@
+@foreach (var u in Model.Data)
+{
+    <div class="modal fade" id="modal_@u.Id" tabindex="-1" role="dialog" aria-labelledby="judul_@u.Id" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <form class="modal-content" method="post" action="/admin/pengguna/@u.Id">
+                @Html.AntiForgeryToken()
+                <div class="modal-header"><h5 class="modal-title font-weight-bolder" id="judul_@u.Id">Ubah @u.Nama <span class="text-muted font-size-sm">@u.Id</span></h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Tutup"><i aria-hidden="true" class="ki ki-close"></i></button></div>
+                <div class="modal-body">
+                    <div class="form-group"><label class="font-weight-bold">Peran</label>
+                        <select name="peran" class="form-control form-control-solid" data-peran>
+                            @foreach (var p in Peran.Semua) { <option value="@p" selected="@(p == u.Peran)">@Peran.Label(p)</option> }
+                        </select></div>
+                    <div class="form-group" data-hanya-operator><label class="font-weight-bold">Wahana tanggungan</label>
+                        <select name="wahanaId" class="form-control form-control-solid"><option value="">—</option>
+                            @foreach (var w in Model.Wahana) { <option value="@w.Id" selected="@(w.Id == u.WahanaId)">@w.Id · @w.Nama</option> }
+                        </select></div>
+                    <div class="form-group"><label class="font-weight-bold">Kata sandi baru</label>
+                        <input name="sandi" type="password" class="form-control form-control-solid" placeholder="Kosongkan bila tidak diganti" minlength="8" autocomplete="new-password" /></div>
+                    <div class="form-group mb-0">
+                        <span class="switch switch-sm switch-icon"><label><input type="checkbox" name="aktif" value="true" checked="@u.Aktif" /><span></span></label></span>
+                        <span class="font-weight-bold ml-2 align-middle">Akun aktif (dapat masuk)</span>
+                    </div>
+                </div>
+                <div class="modal-footer"><button type="button" class="btn btn-light font-weight-bold" data-dismiss="modal">Batal</button><button type="submit" class="btn btn-primary font-weight-bolder">Simpan</button></div>
+            </form>
+        </div>
+    </div>
+}
