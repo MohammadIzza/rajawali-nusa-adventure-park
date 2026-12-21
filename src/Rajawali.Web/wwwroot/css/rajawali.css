@@ -12,6 +12,11 @@
 .raja-denyut {animation: raja-denyut 1.8s ease-in-out infinite}
 @keyframes raja-denyut {0%, 100% {opacity: 1} 50% {opacity: .35}}
 
+/* Label status/peran tidak pernah terlipat: label-inline Metronic bertinggi tetap, teks dua baris
+   meluber keluar pil. */
+.label.label-inline {white-space: nowrap}
+.table .label.label-inline {vertical-align: middle}
+
 /* Notifikasi belum dibaca. */
 .raja-notif-baru {background: linear-gradient(90deg, #F3F6F9, transparent 70%); border-radius: .42rem; padding: .75rem; margin-left: -.75rem}
 
