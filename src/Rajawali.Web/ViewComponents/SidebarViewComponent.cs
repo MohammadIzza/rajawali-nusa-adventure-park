@@ -7,7 +7,7 @@ namespace Rajawali.Web.ViewComponents;
 public record TautanMenu(string Href, string Label, bool Aktif, int? Lencana = null);
 public record SidebarVm(List<TautanMenu> Utama, List<TautanMenu> Admin, Pengguna U, int BelumDibaca);
 
-/// <summary>Menu samping per peran — kerangka SidebarNav tema survei FSM, isinya peran RAJAWALI.</summary>
+/// <summary>Menu samping per peran.</summary>
 public class SidebarViewComponent(RajawaliDbContext db) : ViewComponent
 {
     public async Task<IViewComponentResult> InvokeAsync()

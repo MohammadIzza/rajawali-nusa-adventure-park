@@ -23,7 +23,7 @@ downtime, wahana yang sering rusak, pengunjung harian vs wahana sempat tutup, re
 - **ASP.NET Core MVC** (.NET 10) — Controller, Razor View, cookie authentication per peran
 - **Entity Framework Core** + **Npgsql** ke **PostgreSQL 16** (skema: `db/schema.sql`)
 - **xUnit** untuk aturan bisnis (`tests/Rajawali.Tests`)
-- Tampilan: tema **Metronic 7** yang sama dengan aplikasi PPM SIPP (Bootstrap 4, Poppins, ApexCharts, toastr, SweetAlert2) — aset statis di `wwwroot/metronic`, tanpa build Node
+- Tampilan: tema **Metronic 7** (Bootstrap 4, Poppins, ApexCharts, toastr, SweetAlert2) — aset statis di `wwwroot/metronic`, tanpa build Node
 
 ```
 src/Rajawali.Web/

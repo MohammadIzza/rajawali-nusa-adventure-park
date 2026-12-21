@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Html;
 namespace Rajawali.Web.Helpers;
 
 /// <summary>
-/// Potongan markah tema Metronic 7 (sama dengan aplikasi PPM SIPP) yang dipakai berulang di view:
+/// Potongan markah tema Metronic 7 yang dipakai berulang di view:
 /// label status, ikon SVG duotone, lambang RAJAWALI, dan ikon garis tiap wahana.
 /// </summary>
 public static class Tema
@@ -22,7 +22,7 @@ public static class Tema
         _ => "dark",
     };
 
-    /// <summary>Label status: label label-inline label-light-*, persis gaya kolom status di PPM SIPP.</summary>
+    /// <summary>Label status: label label-inline label-light-* sesuai warna status.</summary>
     public static IHtmlContent Pil(string status, bool kecil = false, string? teks = null, bool solid = false) =>
         new HtmlString($"<span class=\"label label-inline {(solid ? "label-" : "label-light-")}{Warna(status)} font-weight-bold{(kecil ? "" : " label-lg")}\">" +
                        $"{(status is "Buka" or "Tutup Sementara" or "Dalam Perbaikan" ? "<span class=\"label label-dot mr-2 label-" + Warna(status) + " raja-denyut\"></span>" : "")}" +
@@ -59,7 +59,7 @@ public static class Tema
         $"<path d=\"M10 34 C16 24 24 20 38 19 C31 24 27 29 25 35 Z\" fill=\"{(putih ? "rgba(255,255,255,.6)" : "#1BC5BD")}\"/>" +
         "<path d=\"M17 38 L25 35 L23 44 Z\" fill=\"#FFA800\"/><circle cx=\"33\" cy=\"12.5\" r=\"2.2\" fill=\"#F64E60\"/></svg>");
 
-    /// <summary>Logo teks seperti logo FSM di header PPM: lambang + tiga baris (kecil, tebal kapital, kecil).</summary>
+    /// <summary>Logo teks untuk header: lambang + tiga baris (kecil, tebal kapital, kecil).</summary>
     public static IHtmlContent Logo(bool putih = true, int tinggi = 40)
     {
         var w = putih ? "#ffffff" : "#3F4254";
