@@ -163,7 +163,7 @@ public class Seeder(RajawaliDbContext db, string sandiDemo)
             w.StatusOperasional = StatusWahana.TutupSementara; w.StatusSejak = dibuat;
         }
         await db.SaveChangesAsync();
-        await db.Database.ExecuteSqlRawAsync($"SELECT setval('notifikasi_seq', {Math.Max(noNotif, 1)})");
+        await db.Database.ExecuteSqlAsync($"SELECT setval('notifikasi_seq', {(long)Math.Max(noNotif, 1)})");
 
         var ni = await db.Inspeksi.CountAsync();
         var nl = await db.LaporanKerusakan.CountAsync();
