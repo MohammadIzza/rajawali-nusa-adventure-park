@@ -50,10 +50,26 @@ Akun demo (kata sandi `nusa2026`): `OP01` operator · `TK01` teknisi · `MGR01` 
 Data contoh berisi 30 hari riwayat dan skenario hari ini: Bianglala Senja (W01) dan Cangkir Berputar (W07)
 belum diinspeksi, Pusaran Badai (W03) sedang diperbaiki, Arung Jeram Lembah (W11) ditutup karena keluhan pengunjung.
 
-## Deploy
+## CI/CD
+
+Pipeline GitHub Actions di `.github/workflows/ci-cd.yml`:
+
+| Job | Kapan | Di mana | Isi |
+|---|---|---|---|
+| **Build & test** | setiap push & pull request ke `main` | runner GitHub (`ubuntu-latest`) | restore → build Release → unit test → publish → smoke test dengan PostgreSQL 16 (migrate, seed, aplikasi menyala, `/healthz`, login manajer sampai dashboard) |
+| **Deploy** | push ke `main` setelah CI lulus, atau dijalankan manual | runner self-hosted di server (label `rajawali`) | `deploy/terbitkan.sh`: publish → migrate → ganti versi → restart `rajawali-web` → cek `/healthz`; **rollback otomatis** ke versi sebelumnya bila tidak sehat dalam 30 detik |
+
+Server tidak membuka SSH ke internet, jadi deploy dijalankan oleh runner yang terpasang di server itu
+sendiri (service `actions.runner.MohammadIzza-rajawali-nusa-adventure-park.kiki-rajawali`). Runner hanya
+boleh me-restart aplikasi lewat sudo tanpa kata sandi (`/etc/sudoers.d/rajawali-deploy`); rahasia tetap
+di `/home/restart/rajawali/.env`, tidak di GitHub.
+
+Versi yang sedang berjalan: `curl https://rajawali.heyizza.my.id/healthz` → `{"status":"ok","versi":"<commit>"}`.
+
+## Deploy manual
 
 ```bash
-bash deploy/terbitkan.sh        # test → publish → migrate → restart rajawali-web
+bash deploy/terbitkan.sh        # test → publish → migrate → restart → health check (rollback bila gagal)
 ```
 
 Layanan: `rajawali-postgres` (port 55434) dan `rajawali-web` (Kestrel 127.0.0.1:3960) di balik nginx :8100 dan Cloudflare Tunnel.
