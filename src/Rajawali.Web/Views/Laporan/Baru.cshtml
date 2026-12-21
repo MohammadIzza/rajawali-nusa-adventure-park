@@ -1,72 +1,74 @@
 @model LaporanFormVm
 @{
-    ViewData["Title"] = "Laporan kerusakan baru";
+    ViewData["Title"] = "Laporan Kerusakan";
+    ViewData["Crumb"] = "Buat Laporan Baru";
     string[] sumber = ["Inspeksi Harian", "Laporan Operator", "Keluhan Pengunjung"];
-    (string Nama, string Bantu)[] tingkat = [("Ringan", "Tidak membahayakan; perbaikan cepat."), ("Sedang", "Perlu perbaikan sebelum beroperasi lagi."), ("Berat", "Membahayakan penumpang; tangani segera.")];
+    (string Nama, string Bantu, string Warna)[] tingkat = [("Ringan", "Tidak membahayakan; perbaikan cepat", "primary"), ("Sedang", "Perbaiki sebelum beroperasi lagi", "warning"), ("Berat", "Membahayakan penumpang; tangani segera", "danger")];
 }
-<header class="page-intro">
-    <div class="summary">
-        <div class="summary__card summary__card--intro" style="background-color:var(--color-black)">
-            <h1 class="page-intro__title">Laporan kerusakan baru</h1>
-            <p class="page-intro__text">Wahana langsung ditutup sementara, teknisi dan petugas loket menerima pemberitahuan.</p>
-        </div>
+<div class="card card-custom gutter-b">
+    <div class="card-header">
+        <div class="card-title"><h3 class="card-label">Buat Laporan Kerusakan <small>wahana langsung ditutup sementara, teknisi & loket diberi tahu</small></h3></div>
     </div>
-</header>
-
-<section class="app-panel app-panel--plain">
-    @if (Model.Inspeksi is not null)
-    {
-        <div class="sorot" data-nada="oranye" style="margin-bottom:1.4rem">
-            <span class="sorot__ikon">!</span>
-            <div>Dari inspeksi <a href="/inspeksi/@Model.Inspeksi.Id">@Model.Inspeksi.Id</a> — @Model.Inspeksi.Wahana.Nama, hasil <b>@Model.Inspeksi.Hasil</b>
-                (@string.Join(", ", Aturan.ItemGagal(Aturan.ItemDari(Model.Inspeksi))) tidak lolos).</div>
-        </div>
-    }
-    <form method="post" action="/laporan" class="form" style="display:grid;gap:1.3rem;max-width:44rem">
+    <form method="post" action="/laporan" class="form">
         @Html.AntiForgeryToken()
         <input type="hidden" name="InspeksiId" value="@Model.InspeksiId" />
-        <div class="form__row">
-            <label class="t-t-sm" for="WahanaId">Wahana</label>
-            <select id="WahanaId" name="WahanaId" class="form__control" required>
-                <option value="">Pilih wahana…</option>
-                @foreach (var w in Model.Wahana)
-                {
-                    <option value="@w.Id" selected="@(w.Id == Model.WahanaId)">@w.Id · @w.Nama (@w.StatusOperasional)</option>
-                }
-            </select>
-        </div>
-        <div class="form__row">
-            <label class="t-t-sm" for="Sumber">Sumber laporan</label>
-            <select id="Sumber" name="Sumber" class="form__control" required>
-                @foreach (var s in sumber)
-                {
-                    <option selected="@(s == Model.Sumber)">@s</option>
-                }
-            </select>
-        </div>
-        <fieldset class="form__row" style="border:0;padding:0;margin:0">
-            <legend class="t-t-sm" style="margin-bottom:.5rem">Tingkat kerusakan</legend>
-            <div class="checklist__pilih" style="flex-wrap:wrap">
-                @foreach (var t in tingkat)
-                {
-                    <input type="radio" id="t_@t.Nama" name="Tingkat" value="@t.Nama" checked="@(t.Nama == Model.Tingkat)" required />
-                    <label for="t_@t.Nama" title="@t.Bantu">@t.Nama</label>
-                }
+        <div class="card-body">
+            @if (Model.Inspeksi is not null)
+            {
+                <div class="alert alert-custom alert-light-danger mb-8" role="alert">
+                    <div class="alert-icon">@Tema.Ikon("peringatan", "svg-icon-danger", "svg-icon-2x")</div>
+                    <div class="alert-text">Dari inspeksi <a href="/inspeksi/@Model.Inspeksi.Id" class="font-weight-bolder">@Model.Inspeksi.Id</a> — @Model.Inspeksi.Wahana.Nama, hasil <b>@Model.Inspeksi.Hasil</b>
+                        (@string.Join(", ", Aturan.ItemGagal(Aturan.ItemDari(Model.Inspeksi))) tidak lolos).</div>
+                </div>
+            }
+            <div class="form-group row">
+                <label class="col-lg-2 col-form-label font-weight-bold" for="WahanaId">Wahana <span class="text-danger">*</span></label>
+                <div class="col-lg-6">
+                    <select id="WahanaId" name="WahanaId" class="form-control form-control-solid" required>
+                        <option value="">Pilih wahana…</option>
+                        @foreach (var w in Model.Wahana) { <option value="@w.Id" selected="@(w.Id == Model.WahanaId)">@w.Id · @w.Nama (@w.StatusOperasional)</option> }
+                    </select>
+                </div>
             </div>
-            <p class="t-t-sm redup" style="margin-top:.4rem">Ringan: tidak membahayakan · Sedang: perbaiki sebelum beroperasi · Berat: membahayakan penumpang.</p>
-        </fieldset>
-        <div class="form__row">
-            <label class="t-t-sm" for="Temuan">Temuan</label>
-            <textarea id="Temuan" name="Temuan" class="form__control" rows="4" minlength="8" maxlength="1000" required
-                      placeholder="mis. Sistem rem tidak berfungsi, jarak henti lebih panjang dari standar.">@Model.Temuan</textarea>
+            <div class="form-group row">
+                <label class="col-lg-2 col-form-label font-weight-bold" for="Sumber">Sumber laporan</label>
+                <div class="col-lg-6">
+                    <select id="Sumber" name="Sumber" class="form-control form-control-solid" required>
+                        @foreach (var s in sumber) { <option selected="@(s == Model.Sumber)">@s</option> }
+                    </select>
+                </div>
+            </div>
+            <div class="form-group row">
+                <label class="col-lg-2 col-form-label font-weight-bold">Tingkat <span class="text-danger">*</span></label>
+                <div class="col-lg-10">
+                    <div class="row">
+                        @foreach (var t in tingkat)
+                        {
+                            <div class="col-md-4 mb-3">
+                                <label class="option option-plain border rounded p-4 h-100 mb-0">
+                                    <span class="option-control"><span class="radio radio-@t.Warna"><input type="radio" name="Tingkat" value="@t.Nama" id="t_@t.Nama" checked="@(t.Nama == Model.Tingkat)" required /><span></span></span></span>
+                                    <span class="option-label"><span class="option-head"><span class="option-title text-@t.Warna">@t.Nama</span></span><span class="option-body">@t.Bantu</span></span>
+                                </label>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+            <div class="form-group row mb-0">
+                <label class="col-lg-2 col-form-label font-weight-bold" for="Temuan">Temuan <span class="text-danger">*</span></label>
+                <div class="col-lg-10">
+                    <textarea id="Temuan" name="Temuan" class="form-control form-control-solid" rows="4" minlength="8" maxlength="1000" required
+                              placeholder="mis. Sistem rem tidak berfungsi, jarak henti lebih panjang dari standar.">@Model.Temuan</textarea>
+                </div>
+            </div>
+            @if (Model.Galat is not null)
+            {
+                <div class="alert alert-custom alert-light-danger mt-6 mb-0" role="alert"><div class="alert-icon"><i class="flaticon-warning"></i></div><div class="alert-text">@Model.Galat</div></div>
+            }
         </div>
-        @if (Model.Galat is not null)
-        {
-            <p role="alert" class="galat-form">@Model.Galat</p>
-        }
-        <div class="form__action" style="display:flex;gap:.8rem;align-items:center;flex-wrap:wrap">
-            @Tema.Tombol("Kirim laporan", proses: "Mengirim…")
-            <a class="tautan-aksi" href="/laporan">Batal</a>
+        <div class="card-footer d-flex justify-content-between">
+            <a class="btn btn-light font-weight-bold" href="/laporan">Batal</a>
+            <button type="submit" class="btn btn-primary font-weight-bolder px-9">Kirim Laporan</button>
         </div>
     </form>
-</section>
+</div>

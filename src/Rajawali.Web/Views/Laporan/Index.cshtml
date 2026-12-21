@@ -1,28 +1,32 @@
 @model LaporanDaftarVm
 @{
     ViewData["Title"] = Model.Kepala.Judul;
+    ViewData["Crumb"] = "Dilaporkan → Dalam Perbaikan → Selesai";
     (string Kunci, string Label)[] filter = Model.Teknisi
-        ? [("terbuka", "Terbuka"), ("Dilaporkan", "Menunggu teknisi"), ("saya", "Ditangani saya"), ("Selesai", "Selesai"), ("semua", "Semua")]
-        : [("terbuka", "Terbuka"), ("Dilaporkan", "Dilaporkan"), ("Dalam Perbaikan", "Dalam perbaikan"), ("Selesai", "Selesai"), ("saya", "Laporan saya"), ("semua", "Semua")];
+        ? [("terbuka", "Terbuka"), ("Dilaporkan", "Menunggu Teknisi"), ("saya", "Ditangani Saya"), ("Selesai", "Selesai"), ("semua", "Semua")]
+        : [("terbuka", "Terbuka"), ("Dilaporkan", "Dilaporkan"), ("Dalam Perbaikan", "Dalam Perbaikan"), ("Selesai", "Selesai"), ("saya", "Laporan Saya"), ("semua", "Semua")];
 }
 <partial name="_Kepala" model="Model.Kepala" />
 
-<section class="app-panel app-panel--plain">
-    <header class="app-panel__intro">
-        <div>
-            <p class="eyebrow">FR-02 · Laporan kerusakan</p>
-            <h2>@Model.Data.Count laporan</h2>
+<div class="card card-custom gutter-b">
+    <div class="card-header flex-wrap border-0 pt-6 pb-0">
+        <div class="card-title">
+            <h3 class="card-label">Laporan Kerusakan <span class="d-block text-muted pt-2 font-size-sm">FR-02 · @Model.Data.Count laporan ditampilkan</span></h3>
         </div>
-        @if (Model.BolehBuat)
-        {
-            <a class="tautan-aksi tautan-aksi--utama" href="/laporan/baru">+ Buat laporan</a>
-        }
-    </header>
-    <nav class="filter-pil" aria-label="Saring status" style="margin-bottom:1.2rem">
-        @foreach (var (k, l) in filter)
-        {
-            <a href="/laporan?status=@Uri.EscapeDataString(k)" aria-current="@(Model.Filter == k ? "true" : "false")">@l</a>
-        }
-    </nav>
-    <partial name="_TabelLaporan" model="Model.Data" />
-</section>
+        <div class="card-toolbar">
+            @if (Model.BolehBuat)
+            {
+                <a href="/laporan/baru" class="btn btn-primary font-weight-bolder"><i class="flaticon2-plus icon-sm"></i> Buat Laporan</a>
+            }
+        </div>
+    </div>
+    <div class="card-body">
+        <ul class="nav nav-pills nav-pills-sm nav-dark-75 mb-6">
+            @foreach (var (k, l) in filter)
+            {
+                <li class="nav-item"><a class="nav-link py-2 px-4 font-weight-bolder @(Model.Filter == k ? "active" : "")" href="/laporan?status=@Uri.EscapeDataString(k)">@l</a></li>
+            }
+        </ul>
+        <partial name="_TabelLaporan" model="Model.Data" />
+    </div>
+</div>
