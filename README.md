@@ -23,7 +23,7 @@ downtime, wahana yang sering rusak, pengunjung harian vs wahana sempat tutup, re
 - **ASP.NET Core MVC** (.NET 10) — Controller, Razor View, cookie authentication per peran
 - **Entity Framework Core** + **Npgsql** ke **PostgreSQL 16** (skema: `db/schema.sql`)
 - **xUnit** untuk aturan bisnis (`tests/Rajawali.Tests`)
-- Tampilan: tema survei FSM (font HeyWow, komponen & animasi) dengan palet RAJAWALI, CSS statis tanpa build Node
+- Tampilan: tema **Metronic 7** yang sama dengan aplikasi PPM SIPP (Bootstrap 4, Poppins, ApexCharts, toastr, SweetAlert2) — aset statis di `wwwroot/metronic`, tanpa build Node
 
 ```
 src/Rajawali.Web/
@@ -31,7 +31,7 @@ src/Rajawali.Web/
   Domain/Aturan.cs  aturan bisnis murni FR-01…FR-05 (diuji unit)
   Services/         status wahana + notifikasi, query, seeder data contoh
   Views/            Razor view per peran
-  wwwroot/          CSS tema, font, ikon, rajawali.js
+  wwwroot/          aset Metronic, rajawali.css, rajawali.js
 db/schema.sql       skema PostgreSQL
 deploy/             systemd, nginx, skrip rilis
 ```
