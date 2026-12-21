@@ -1,0 +1,54 @@
+@model BerandaVm
+@{
+    ViewData["Title"] = "Beranda";
+}
+<partial name="_Kepala" model="Model.Kepala" />
+
+<section class="app-panel app-panel--plain">
+    <header class="app-panel__intro">
+        <div>
+            <p class="eyebrow">Antrean perbaikan</p>
+            <h2>Laporan yang menunggu dan sedang Anda tangani</h2>
+            <p class="app-panel__text">Diurutkan: Dilaporkan lebih dulu, lalu tingkat Berat → Ringan, lalu yang terbaru.</p>
+        </div>
+        <a class="tautan-aksi" href="/laporan?status=saya">Riwayat saya →</a>
+    </header>
+    @if (Model.Laporan.Count == 0)
+    {
+        <div class="sorot" data-nada="hijau"><span class="sorot__ikon">✓</span><div><b>Tidak ada antrean.</b> Semua laporan sudah ditangani.</div></div>
+    }
+    else
+    {
+        <div class="papan">
+            @foreach (var l in Model.Laporan)
+            {
+                <a class="papan__kartu" href="/laporan/@l.Id" data-status="@(l.Status == StatusLaporan.Dilaporkan ? StatusWahana.TutupSementara : StatusWahana.DalamPerbaikan)">
+                    <div class="papan__kepala">
+                        <span class="papan__ikon">@Tema.IkonWahana(l.WahanaId, l.Wahana.Kategori)</span>
+                        <span style="min-width:0">
+                            <span class="papan__id">@l.Id · @l.Sumber</span>
+                            <span class="papan__nama" style="display:block">@l.Wahana.Nama</span>
+                        </span>
+                    </div>
+                    <p style="margin:0;font-size:.85rem;color:var(--color-black)">@l.Temuan</p>
+                    <div class="papan__kaki">
+                        <span style="display:flex;gap:.35rem">@Tema.Pil(l.Status, kecil: true) @Tema.Pil(l.Tingkat, kecil: true)</span>
+                        <span class="papan__sejak">@Waktu.Relatif(l.DibuatAt)</span>
+                    </div>
+                </a>
+            }
+        </div>
+    }
+</section>
+
+<section class="app-panel">
+    <header class="app-panel__intro">
+        <div><p class="eyebrow">Papan status</p><h2>Seluruh wahana</h2></div>
+    </header>
+    <div class="papan">
+        @foreach (var p in Model.Papan.Where(p => p.W.StatusOperasional != StatusWahana.Buka).Concat(Model.Papan.Where(p => p.W.StatusOperasional == StatusWahana.Buka)))
+        {
+            <partial name="_KartuWahana" model="p" />
+        }
+    </div>
+</section>

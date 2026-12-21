@@ -1,0 +1,33 @@
+@model BerandaVm
+@{
+    ViewData["Title"] = "Beranda";
+}
+<partial name="_Kepala" model="Model.Kepala" />
+
+<section class="app-panel app-panel--plain" data-segarkan>
+    <header class="app-panel__intro">
+        <div>
+            <p class="eyebrow">Papan status wahana</p>
+            <h2>Kondisi 12 wahana saat ini</h2>
+            <p class="app-panel__text">Status turun otomatis dari inspeksi harian dan laporan kerusakan.</p>
+        </div>
+        <a class="tautan-aksi" href="/pemantauan">Pemantauan lengkap →</a>
+    </header>
+    <div class="papan">
+        @foreach (var p in Model.Papan)
+        {
+            <partial name="_KartuWahana" model="p" />
+        }
+    </div>
+</section>
+
+<section class="app-panel">
+    <header class="app-panel__intro">
+        <div>
+            <p class="eyebrow">Perlu perhatian</p>
+            <h2>Laporan kerusakan terbuka</h2>
+        </div>
+        <a class="tautan-aksi" href="/laporan">Semua laporan →</a>
+    </header>
+    <partial name="_TabelLaporan" model="Model.Laporan" />
+</section>

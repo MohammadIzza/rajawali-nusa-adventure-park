@@ -1,0 +1,70 @@
+@model BerandaVm
+@{
+    ViewData["Title"] = "Beranda";
+    var s = Model.WahanaSaya;
+}
+<partial name="_Kepala" model="Model.Kepala" />
+
+@if (s is not null)
+{
+    <section class="app-panel app-panel--plain">
+        <header class="app-panel__intro">
+            <div>
+                <p class="eyebrow">Wahana tanggungan Anda</p>
+                <h2>@s.W.Nama</h2>
+                <p class="app-panel__text">@s.W.Deskripsi</p>
+            </div>
+        </header>
+        @if (s.InspeksiHariIni is null)
+        {
+            <div class="sorot" data-nada="kuning">
+                <span class="sorot__ikon" aria-hidden="true">⏱</span>
+                <div>
+                    <b>Inspeksi hari ini belum diisi.</b> Selesaikan checklist 5 item sebelum pukul 08.30 @Waktu.Singkatan.
+                    <div style="margin-top:.8rem"><a class="tautan-aksi tautan-aksi--utama" href="/inspeksi?wahana=@s.W.Id#form">Mulai inspeksi @s.W.Nama →</a></div>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="sorot" data-nada="@(s.InspeksiHariIni == "Layak" ? "hijau" : "oranye")">
+                <span class="sorot__ikon" aria-hidden="true">@(s.InspeksiHariIni == "Layak" ? "✓" : "!")</span>
+                <div>
+                    Inspeksi hari ini selesai pukul <b>@Waktu.Jam(s.InspeksiJam)</b> dengan hasil <b>@s.InspeksiHariIni</b>.
+                    Status wahana kini @Tema.Pil(s.W.StatusOperasional, kecil: true).
+                    <div style="margin-top:.8rem;display:flex;gap:.5rem;flex-wrap:wrap">
+                        <a class="tautan-aksi" href="/laporan/baru?wahana=@s.W.Id">Laporkan kerusakan saat operasi</a>
+                        <a class="tautan-aksi" href="/inspeksi?wahana=@s.W.Id#form">Inspeksi ulang</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </section>
+}
+
+<section class="app-panel">
+    <header class="app-panel__intro">
+        <div>
+            <p class="eyebrow">Laporan saya</p>
+            <h2>Kerusakan yang pernah saya laporkan</h2>
+        </div>
+        <a class="tautan-aksi" href="/laporan/baru">+ Laporan baru</a>
+    </header>
+    <partial name="_TabelLaporan" model="Model.Laporan" />
+</section>
+
+<section class="app-panel">
+    <header class="app-panel__intro">
+        <div>
+            <p class="eyebrow">Papan status</p>
+            <h2>Seluruh wahana</h2>
+        </div>
+        <a class="tautan-aksi" href="/wahana">Lihat detail →</a>
+    </header>
+    <div class="papan">
+        @foreach (var p in Model.Papan)
+        {
+            <partial name="_KartuWahana" model="p" />
+        }
+    </div>
+</section>

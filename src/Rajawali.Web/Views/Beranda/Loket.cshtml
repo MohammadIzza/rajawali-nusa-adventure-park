@@ -1,0 +1,53 @@
+@model BerandaVm
+@{
+    ViewData["Title"] = "Beranda";
+    var tutup = Model.Papan.Where(p => p.W.StatusOperasional != StatusWahana.Buka).ToList();
+}
+<div data-segarkan>
+<partial name="_Kepala" model="Model.Kepala" />
+</div>
+
+@if (tutup.Count > 0)
+{
+    <section class="app-panel app-panel--plain">
+        <header class="app-panel__intro">
+            <div>
+                <p class="eyebrow">Sampaikan ke pengunjung</p>
+                <h2>Wahana yang sedang tidak beroperasi</h2>
+                <p class="app-panel__text">Tawarkan wahana alternatif yang masih Buka dan sesuai tinggi badan pengunjung.</p>
+            </div>
+        </header>
+        <div style="display:flex;flex-direction:column;gap:.7rem">
+            @foreach (var p in tutup)
+            {
+                <div class="sorot" data-nada="@(p.W.StatusOperasional == StatusWahana.TutupSementara ? "kuning" : "oranye")">
+                    <span class="sorot__ikon">@Tema.IkonWahana(p.W.Id, p.W.Kategori, 28)</span>
+                    <div style="flex:1">
+                        <b>@p.W.Nama</b> — @Tema.Pil(p.W.StatusOperasional, kecil: true) sejak @Waktu.Jam(p.W.StatusSejak) (@Waktu.Relatif(p.W.StatusSejak)).
+                        <div style="margin-top:.6rem"><a class="tautan-aksi tautan-aksi--utama" href="/rekomendasi?asal=@p.W.Id">Cari wahana alternatif →</a></div>
+                    </div>
+                </div>
+            }
+        </div>
+    </section>
+}
+
+<section class="app-panel">
+    <header class="app-panel__intro">
+        <div><p class="eyebrow">Notifikasi terbaru</p><h2>Kabar dari sistem</h2></div>
+        <a class="tautan-aksi" href="/notifikasi">Semua notifikasi →</a>
+    </header>
+    <partial name="_DaftarNotifikasi" model="Model.Notif" />
+</section>
+
+<section class="app-panel">
+    <header class="app-panel__intro">
+        <div><p class="eyebrow">Papan status</p><h2>Seluruh wahana</h2></div>
+    </header>
+    <div class="papan">
+        @foreach (var p in Model.Papan)
+        {
+            <partial name="_KartuWahana" model="p" />
+        }
+    </div>
+</section>
