@@ -1,26 +1,28 @@
 @model NotifikasiVm
 @{
     ViewData["Title"] = "Notifikasi";
+    ViewData["Crumb"] = Model.Penerima ? "Kotak Masuk Petugas Loket" : "Log Pengiriman ke Loket";
     ViewData["BolehTandai"] = Model.Penerima;
     ViewData["TampilPenerima"] = !Model.Penerima;
 }
 <partial name="_Kepala" model="Model.Kepala" />
 
-<section class="app-panel app-panel--plain" data-segarkan>
-    <header class="app-panel__intro">
-        <div>
-            <p class="eyebrow">FR-04 · Notifikasi otomatis</p>
-            <h2>@(Model.Penerima ? "Kotak masuk Anda" : "Log pengiriman ke petugas loket")</h2>
-            <p class="app-panel__text">Halaman ini memeriksa notifikasi baru setiap 10 detik — tidak perlu memuat ulang.</p>
-        </div>
+<div class="card card-custom gutter-b" data-segarkan>
+    <div class="card-header border-0 pt-5">
+        <h3 class="card-title align-items-start flex-column">
+            <span class="card-label font-weight-bolder text-dark">@(Model.Penerima ? "Kotak Masuk Anda" : "Log Pengiriman")</span>
+            <span class="text-muted mt-3 font-weight-bold font-size-sm">FR-04 · diperiksa otomatis setiap 10 detik, tanpa memuat ulang</span>
+        </h3>
         @if (Model.Penerima && Model.Data.Any(n => !n.Dibaca))
         {
-            <form method="post" action="/notifikasi/baca">
-                @Html.AntiForgeryToken()
-                <input type="hidden" name="id" value="semua" />
-                <button class="tautan-aksi" type="submit">Tandai semua dibaca</button>
-            </form>
+            <div class="card-toolbar">
+                <form method="post" action="/notifikasi/baca">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="semua" />
+                    <button class="btn btn-light-primary btn-sm font-weight-bold" type="submit">Tandai Semua Dibaca</button>
+                </form>
+            </div>
         }
-    </header>
-    <partial name="_DaftarNotifikasi" model="Model.Data" view-data="ViewData" />
-</section>
+    </div>
+    <div class="card-body pt-4"><partial name="_DaftarNotifikasi" model="Model.Data" view-data="ViewData" /></div>
+</div>
