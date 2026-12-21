@@ -1,0 +1,361 @@
+/* ════════════════════════════════════════════════════════════════════════════════════════════
+   RAJAWALI · Nusa Adventure Park
+   Lapisan identitas di atas tema survei FSM. Bentuk, skala huruf, komponen, dan animasi tetap milik
+   tema; yang diganti di sini hanya palet (dipetakan ke warna dokumen FRD RAJAWALI) dan latar yang
+   kini dominan putih, ditambah komponen khusus taman: kartu wahana, checklist inspeksi, hasil
+   Layak/Tidak Layak, dan hero login bertema wahana.
+
+   Palet RAJAWALI (dari FRD + diagram alur):
+     navy      #0b2036  judul & teks utama (pengganti hitam kecokelatan tema)
+     biru      #0040a0  aksen utama, tautan, tombol
+     langit    #8fc0f2  biru muda diagram alur
+     pucat     #e6f0fb  bidang kartu alur
+     oranye    #f1792e  label Bootcamp — sorotan & peringatan kuat
+     ungu      #9b1fbf  nama taman — aksen sekunder
+     hijau     #2fae6b  Layak / Buka / Selesai
+     kuning    #ffd23f  Tutup sementara / menunggu tindakan
+     merah     #e5484d  Tidak Layak / gagal
+   ════════════════════════════════════════════════════════════════════════════════════════════ */
+
+:root {
+  --color-black: #0b2036;
+  --color-black-dark: #061423;
+  --color-beige: #ffffff;
+  --color-beige-dark: #f2f7fd;
+  --color-grey: #5b6b7f;
+  --color-grey-1: #94a3b5;
+  --color-grey-2: #dbe4ef;
+  --color-grey-3: #f3f6fa;
+  --color-white: #fff;
+  --color-brand-1: #f1792e;   /* oranye (dulu oranye FSM) */
+  --color-brand-2: #ffd23f;   /* kuning */
+  --color-brand-3: #0040a0;   /* biru RAJAWALI */
+  --color-brand-4: #49c189;   /* hijau status */
+  --color-brand-5: #8fc0f2;   /* biru langit */
+  --color-brand-6: #c58be0;   /* ungu muda */
+  --color-brand-7: #9b1fbf;   /* ungu RAJAWALI */
+  --color-brand-8: #1556c0;
+  --color-brand-9: #ff8a8d;   /* merah muda status gagal */
+  --color-heading: #0b2036;
+  --color-text: #5b6b7f;
+  --color-raja-merah: #e5484d;
+  --color-raja-pucat: #e6f0fb;
+
+  --background: #ffffff;
+  --surface: #ffffff;
+  --surface-raised: #f3f6fa;
+  --foreground: #0b2036;
+  --muted: #5b6b7f;
+  --muted-2: #6c7a8c;
+  --border: #dbe4ef;
+  --border-strong: #9fb0c4;
+  --accent: #0040a0;
+  --accent-hover: #1556c0;
+  --accent-tint: #e6f0fb;
+  --warm: #8a3a08;
+  --warm-tint: #ffe6d4;
+  --success: #17603d;
+  --success-tint: #d3f2e2;
+  --danger: #b0262b;
+  --danger-tint: #ffd9da;
+}
+
+:focus-visible {outline-color: var(--color-brand-3)}
+::selection {background: var(--color-brand-5); color: var(--color-black)}
+
+/* Latar dominan putih: kepala, sidebar, dan isi semuanya putih; pemisahnya garis biru pucat. */
+body, .survey-shell, .survey-side, .survey-header {background: #fff}
+.survey-side {border-right: 1px solid var(--color-grey-2)}
+.survey-footer {background: var(--color-grey-3)}
+
+/* Pita "lingkungan demo" tetap ada, kini oranye RAJAWALI yang lembut. */
+.raja-demo-band {
+  border-bottom: 1px solid rgba(241, 121, 46, .3);
+  background: #fff1e7; color: #8a3a08;
+}
+
+/* ── Kunci merek ─────────────────────────────────────────────────────────────────────────── */
+.raja-brand {display: flex; align-items: center; gap: .8rem; color: var(--color-black); text-decoration: none}
+.raja-brand img {display: block; width: auto; height: 2.3rem}
+.raja-brand__label {
+  border-left: 1px solid var(--color-grey-2); padding-left: .8rem;
+  font-size: .78rem; line-height: 1.3; color: var(--color-text);
+}
+.raja-brand__label b {display: block; color: var(--color-black); font-weight: 600}
+
+/* ── Kartu ringkasan: urutan warna diganti ke palet RAJAWALI; teks di kartu gelap jadi putih ── */
+.summary__card--intro {background: var(--color-black) !important}
+.summary__card[data-tone="biru-tua"], .summary__card[data-tone="ungu"] {color: #fff}
+.summary__card[data-tone="biru-tua"] .summary__label,
+.summary__card[data-tone="ungu"] .summary__label,
+.summary__card[data-tone="biru-tua"] .summary__note,
+.summary__card[data-tone="ungu"] .summary__note {color: rgba(255,255,255,.86)}
+
+/* ── Papan status wahana (FR-03) ──────────────────────────────────────────────────────────── */
+.papan {display: grid; grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr)); gap: 1rem}
+.papan__kartu {
+  position: relative; display: flex; flex-direction: column; gap: .7rem; min-width: 0;
+  border: 1px solid var(--color-grey-2); border-radius: 1.1rem; background: #fff;
+  padding: 1.1rem 1.15rem 1rem; color: inherit; text-decoration: none; overflow: hidden;
+  transition: transform .45s cubic-bezier(.215,.61,.355,1), box-shadow .45s cubic-bezier(.215,.61,.355,1), border-color .3s;
+}
+.papan__kartu::before {
+  content: ""; position: absolute; inset: 0 0 auto; height: .35rem; background: var(--strip, var(--color-brand-4));
+}
+.papan__kartu:hover {transform: translate3d(0,-4px,0); border-color: var(--color-brand-5);
+  box-shadow: 0 18px 36px -22px rgba(11,32,54,.45)}
+.papan__kartu[data-status="Tutup Sementara"] {--strip: var(--color-brand-2); background: #fffbea}
+.papan__kartu[data-status="Dalam Perbaikan"] {--strip: var(--color-brand-1); background: #fff5ee}
+.papan__kepala {display: flex; align-items: flex-start; gap: .75rem}
+.papan__ikon {flex: none; width: 2.8rem; height: 2.8rem; border-radius: .8rem; display: grid; place-items: center;
+  background: var(--color-raja-pucat)}
+.papan__ikon svg {width: 1.9rem; height: 1.9rem}
+.papan__nama {font-weight: 600; font-size: 1.02rem; line-height: 1.25; color: var(--color-black)}
+.papan__id {font-size: .72rem; letter-spacing: .06em; color: var(--color-text)}
+.papan__meta {display: flex; flex-wrap: wrap; gap: .35rem .9rem; font-size: .78rem; color: var(--color-text)}
+.papan__meta b {color: var(--color-black); font-weight: 600}
+.papan__kaki {display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-top: auto}
+.papan__sejak {font-size: .72rem; color: var(--color-text)}
+
+/* Pil status wahana — bentuk .status-pill tema, warnanya semantik. */
+.status-pill[data-status="Buka"], .status-pill[data-status="Layak"], .status-pill[data-status="Selesai"], .status-pill[data-status="Terkirim"] {background: var(--color-brand-4) !important; color: #06351f}
+.status-pill[data-status="Tutup Sementara"], .status-pill[data-status="Dilaporkan"] {background: var(--color-brand-2) !important; color: #4a3a00}
+.status-pill[data-status="Dalam Perbaikan"] {background: var(--color-brand-1) !important; color: #fff}
+.status-pill[data-status="Tidak Layak"], .status-pill[data-status="Gagal"], .status-pill[data-status="Berat"] {background: var(--color-raja-merah) !important; color: #fff}
+.status-pill[data-status="Sedang"] {background: #ffd3b5 !important; color: #7a3204}
+.status-pill[data-status="Ringan"] {background: var(--color-raja-pucat) !important; color: var(--color-brand-3)}
+.status-pill--kecil {font-size: .7rem !important; padding: .15rem .55rem !important}
+
+/* Titik hidup di samping status Buka/Tutup — berdenyut pelan. */
+.titik-hidup {display: inline-block; width: .5rem; height: .5rem; border-radius: 50%; background: currentColor;
+  margin-right: .35rem; vertical-align: .05em; animation: titik-denyut 1.8s ease-in-out infinite}
+@keyframes titik-denyut {0%,100% {opacity: 1; transform: scale(1)} 50% {opacity: .35; transform: scale(.7)}}
+
+/* ── Checklist inspeksi (FR-01) ───────────────────────────────────────────────────────────── */
+.checklist {display: flex; flex-direction: column; border-top: 3px solid var(--color-black)}
+.checklist__item {display: grid; grid-template-columns: 2.2rem 1fr auto; align-items: center; gap: .9rem;
+  padding: 1.05rem 0; border-bottom: 1px solid var(--color-grey-2)}
+.checklist__no {font-size: .8rem; font-weight: 600; color: var(--color-text)}
+.checklist__label {font-weight: 600; color: var(--color-black)}
+.checklist__bantu {display: block; font-size: .8rem; color: var(--color-text); margin-top: .15rem; font-weight: 400}
+.checklist__pilih {display: inline-flex; border: 1px solid var(--color-grey-2); border-radius: 999em; padding: .2rem; background: var(--color-grey-3)}
+.checklist__pilih input {position: absolute; opacity: 0; pointer-events: none}
+.checklist__pilih label {cursor: pointer; padding: .45rem 1rem; border-radius: 999em; font-size: .85rem; font-weight: 600;
+  color: var(--color-text); transition: background .25s, color .25s, transform .25s}
+.checklist__pilih label:hover {color: var(--color-black)}
+.checklist__pilih input:focus-visible + label {outline: 3px solid var(--color-brand-3); outline-offset: 2px}
+.checklist__pilih input[value="ok"]:checked + label {background: var(--color-brand-4); color: #06351f}
+.checklist__pilih input[value="tidak"]:checked + label {background: var(--color-raja-merah); color: #fff}
+@media (max-width: 640px) {
+  .checklist__item {grid-template-columns: 1.6rem 1fr; }
+  .checklist__pilih {grid-column: 2; justify-self: start}
+}
+.pratinjau-hasil {display: flex; align-items: center; gap: .8rem; padding: .9rem 1.1rem; border-radius: 1rem;
+  background: var(--color-grey-3); font-size: .9rem; color: var(--color-text); transition: background .3s}
+.pratinjau-hasil[data-hasil="Layak"] {background: var(--success-tint); color: var(--success)}
+.pratinjau-hasil[data-hasil="Tidak Layak"] {background: var(--danger-tint); color: var(--danger)}
+.pratinjau-hasil b {font-size: 1.05rem}
+
+/* ── Hasil inspeksi: lingkaran besar dengan centang / silang yang digambar (animasi tema) ───── */
+.hasil-besar {display: flex; flex-direction: column; align-items: center; text-align: center; gap: 1rem;
+  padding: 2.4rem 1rem 2rem; border-radius: 1.6rem; background: var(--color-raja-pucat)}
+.hasil-besar[data-hasil="Tidak Layak"] {background: #fff0f0}
+.hasil-besar__ikon {width: 6.2rem; height: 6.2rem; border-radius: 50%; display: grid; place-items: center;
+  background: var(--color-brand-4); animation: centang-muncul .5s cubic-bezier(.34,1.56,.64,1) both}
+.hasil-besar[data-hasil="Tidak Layak"] .hasil-besar__ikon {background: var(--color-raja-merah)}
+.hasil-besar__ikon svg {width: 3.2rem; height: 3.2rem}
+.hasil-besar__ikon path {fill: none; stroke: #fff; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round;
+  stroke-dasharray: 40; stroke-dashoffset: 40; animation: centang-garis .55s .3s ease-out forwards}
+.hasil-besar h1 {font-size: clamp(2rem, 4vw, 2.8rem); line-height: 1; font-weight: 600; color: var(--color-black)}
+.hasil-item {display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: .6rem; width: 100%; max-width: 44rem}
+.hasil-item span {display: flex; align-items: center; gap: .45rem; justify-content: center; padding: .55rem .7rem;
+  border-radius: 999em; background: #fff; font-size: .8rem; font-weight: 600}
+.hasil-item span[data-ok="false"] {background: var(--color-raja-merah); color: #fff}
+
+/* ── Linimasa laporan ──────────────────────────────────────────────────────────────────────── */
+.linimasa {list-style: none; margin: 0; padding: 0; position: relative}
+.linimasa::before {content: ""; position: absolute; left: .55rem; top: .6rem; bottom: .6rem; width: 2px; background: var(--color-grey-2)}
+.linimasa li {position: relative; padding: 0 0 1.3rem 2.1rem}
+.linimasa li::before {content: ""; position: absolute; left: 0; top: .3rem; width: 1.15rem; height: 1.15rem; border-radius: 50%;
+  border: 3px solid #fff; background: var(--dot, var(--color-brand-5)); box-shadow: 0 0 0 1px var(--color-grey-2)}
+.linimasa li[data-status="Dilaporkan"] {--dot: var(--color-brand-2)}
+.linimasa li[data-status="Dalam Perbaikan"] {--dot: var(--color-brand-1)}
+.linimasa li[data-status="Selesai"] {--dot: var(--color-brand-4)}
+.linimasa b {color: var(--color-black)}
+.linimasa small {display: block; color: var(--color-text); font-size: .78rem}
+.linimasa p {margin: .3rem 0 0; font-size: .88rem; color: var(--color-black)}
+
+/* Langkah status Dilaporkan → Dalam Perbaikan → Selesai */
+.langkah {display: flex; gap: .4rem; list-style: none; padding: 0; margin: 0; flex-wrap: wrap}
+.langkah li {flex: 1 1 8rem; padding: .7rem .9rem; border-radius: .8rem; background: var(--color-grey-3);
+  font-size: .8rem; color: var(--color-text); position: relative}
+.langkah li b {display: block; color: var(--color-black); font-size: .9rem}
+.langkah li[data-aktif="true"] {background: var(--color-brand-3); color: rgba(255,255,255,.85)}
+.langkah li[data-aktif="true"] b {color: #fff}
+.langkah li[data-lewat="true"] {background: var(--color-raja-pucat)}
+
+/* ── Rincian berlabel ─────────────────────────────────────────────────────────────────────── */
+.rincian {display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 1rem 1.5rem; margin: 0}
+.rincian dt {font-size: .7rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--color-text)}
+.rincian dd {margin: .25rem 0 0; color: var(--color-black); font-weight: 600}
+
+/* ── Grafik batang sederhana (Pemantauan) ─────────────────────────────────────────────────── */
+.batang {display: flex; flex-direction: column; gap: .55rem}
+.batang__baris {display: grid; grid-template-columns: minmax(8rem, 13rem) 1fr 3.5rem; align-items: center; gap: .8rem; font-size: .85rem}
+.batang__nama {color: var(--color-black); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis}
+.batang__jalur {height: .85rem; border-radius: 999em; background: var(--color-grey-3); overflow: hidden}
+.batang__isi {height: 100%; border-radius: 999em; background: var(--warna, var(--color-brand-3));
+  transform-origin: 0 50%; animation: batang-tumbuh 1s cubic-bezier(.215,.61,.355,1) both}
+.batang__nilai {text-align: right; color: var(--color-text); font-variant-numeric: tabular-nums}
+@keyframes batang-tumbuh {from {transform: scaleX(0)}}
+@media (max-width: 640px) {.batang__baris {grid-template-columns: 1fr 3rem} .batang__jalur {grid-column: 1 / -1; order: 3}}
+
+.kolom-harian {display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: .35rem; align-items: end; height: 11rem;
+  padding-top: .5rem; border-bottom: 2px solid var(--color-black)}
+.kolom-harian__kol {position: relative; display: flex; flex-direction: column; justify-content: flex-end; height: 100%}
+.kolom-harian__isi {border-radius: .4rem .4rem 0 0; background: var(--color-brand-5); transform-origin: 50% 100%;
+  animation: kolom-tumbuh .9s cubic-bezier(.215,.61,.355,1) both}
+.kolom-harian__isi[data-tutup="true"] {background: var(--color-brand-3)}
+.kolom-harian__titik {position: absolute; left: 50%; transform: translateX(-50%); width: .5rem; height: .5rem; border-radius: 50%;
+  background: var(--color-brand-1); box-shadow: 0 0 0 2px #fff}
+.kolom-harian__label {display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0,1fr); gap: .35rem; margin-top: .35rem;
+  font-size: .62rem; color: var(--color-text); text-align: center}
+@keyframes kolom-tumbuh {from {transform: scaleY(0)}}
+.legenda {display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; font-size: .78rem; color: var(--color-text); margin-top: .8rem}
+.legenda i {display: inline-block; width: .7rem; height: .7rem; border-radius: .2rem; margin-right: .35rem; vertical-align: -.05em}
+
+/* ── Tabel data ringkas (dipakai saat kolom > 5) ──────────────────────────────────────────── */
+.tabel-raja {width: 100%; border-collapse: collapse; font-size: .88rem}
+.tabel-raja th {text-align: left; font-size: .7rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
+  color: var(--color-text); padding: .6rem .6rem .6rem 0; border-bottom: 3px solid var(--color-black)}
+.tabel-raja td {padding: .85rem .6rem .85rem 0; border-bottom: 1px solid var(--color-grey-2); color: var(--color-black); vertical-align: top}
+.tabel-raja tr:hover td {background: var(--color-grey-3)}
+.tabel-raja a {color: var(--color-brand-3); font-weight: 600; text-decoration: none}
+.tabel-raja a:hover {text-decoration: underline}
+.tabel-gulir {overflow-x: auto; -webkit-overflow-scrolling: touch}
+.angka {font-variant-numeric: tabular-nums}
+.redup {color: var(--color-text)}
+
+/* ── Notifikasi loket ─────────────────────────────────────────────────────────────────────── */
+.notif-daftar {list-style: none; margin: 0; padding: 0; border-top: 3px solid var(--color-black)}
+.notif-daftar li {display: grid; grid-template-columns: 2.6rem 1fr auto; gap: .9rem; align-items: start;
+  padding: 1rem 0; border-bottom: 1px solid var(--color-grey-2)}
+.notif-daftar li[data-baru="true"] {background: linear-gradient(90deg, var(--color-raja-pucat), transparent 70%)}
+.notif-daftar__ikon {width: 2.6rem; height: 2.6rem; border-radius: 50%; display: grid; place-items: center; font-size: 1.1rem;
+  background: var(--color-brand-2)}
+.notif-daftar li[data-jenis="Dibuka Kembali"] .notif-daftar__ikon {background: var(--color-brand-4)}
+.notif-daftar li[data-jenis="Dalam Perbaikan"] .notif-daftar__ikon {background: var(--color-brand-1); color: #fff}
+.notif-daftar li[data-baru="true"] .notif-daftar__ikon {animation: lonceng 1.2s ease-in-out 2}
+@keyframes lonceng {0%,100% {transform: rotate(0)} 20% {transform: rotate(14deg)} 40% {transform: rotate(-12deg)} 60% {transform: rotate(8deg)} 80% {transform: rotate(-4deg)}}
+.notif-daftar b {color: var(--color-black)}
+.notif-daftar small {display: block; color: var(--color-text); font-size: .75rem; margin-top: .2rem}
+.lencana {display: inline-grid; place-items: center; min-width: 1.25rem; height: 1.25rem; padding: 0 .35rem; border-radius: 999em;
+  background: var(--color-raja-merah); color: #fff; font-size: .68rem; font-weight: 700; margin-left: .4rem; vertical-align: .15em;
+  animation: centang-muncul .4s cubic-bezier(.34,1.56,.64,1) both}
+
+/* Kotak kecil pengumuman (mis. "wahana ini tutup — tawarkan alternatif") */
+.sorot {display: flex; gap: .9rem; align-items: flex-start; padding: 1rem 1.15rem; border-radius: 1rem; background: var(--color-raja-pucat);
+  color: var(--color-black); font-size: .9rem}
+.sorot[data-nada="kuning"] {background: #fff6d6}
+.sorot[data-nada="oranye"] {background: #fff0e5}
+.sorot[data-nada="hijau"] {background: var(--success-tint)}
+.sorot__ikon {flex: none; font-size: 1.2rem; line-height: 1.3}
+.sorot a:not(.tautan-aksi) {color: var(--color-brand-3); font-weight: 600}
+
+/* Tombol tautan kecil (aksi sekunder dalam baris) */
+.tautan-aksi {display: inline-flex; align-items: center; gap: .35rem; padding: .45rem .95rem; border-radius: 999em;
+  border: 1px solid var(--color-grey-2); background: #fff; color: var(--color-black); font-size: .82rem; font-weight: 600;
+  text-decoration: none; cursor: pointer; transition: background .25s, border-color .25s, transform .25s}
+.tautan-aksi:hover {background: var(--color-raja-pucat); border-color: var(--color-brand-5); transform: translate3d(0,-1px,0)}
+.tautan-aksi--utama {background: var(--color-brand-3); border-color: var(--color-brand-3); color: #fff}
+.tautan-aksi--utama:hover {background: var(--color-brand-8); border-color: var(--color-brand-8)}
+
+.filter-pil {display: flex; flex-wrap: wrap; gap: .4rem}
+.filter-pil a {padding: .4rem .9rem; border-radius: 999em; border: 1px solid var(--color-grey-2); font-size: .8rem; font-weight: 600;
+  color: var(--color-text); text-decoration: none; transition: all .25s}
+.filter-pil a[aria-current="true"] {background: var(--color-black); border-color: var(--color-black); color: #fff}
+.filter-pil a:hover {border-color: var(--color-brand-5); color: var(--color-black)}
+
+.galat-form {margin: 0; padding: .75rem 1rem; border-radius: .8rem; background: var(--danger-tint); color: var(--danger); font-size: .85rem}
+.sukses-form {margin: 0; padding: .75rem 1rem; border-radius: .8rem; background: var(--success-tint); color: var(--success); font-size: .85rem}
+
+/* ══ Hero login: tiga wahana bertangkai, menggantikan huruf F-S-M ═══════════════════════════════
+   Susunan dan geraknya sama dengan .login-fsm milik tema: naik satu per satu saat data-siap
+   dipasang, tangkai bergaris tipis dengan bulatan, merek di tengah. "Mekar"-nya Lottie diganti
+   animasi SVG: bagian-bagian tiap wahana tumbuh dari pusatnya, lalu bianglala berputar pelan,
+   kereta coaster meluncur di lintasan, dan ombak di bawah perahu bergoyang. */
+.hero-wahana {position: relative; z-index: 2; width: 100%}
+.hero-wahana__baris {display: flex; align-items: flex-end; gap: 1.2rem; width: 100%}
+.hero-wahana__item {flex: 1 1 0; display: flex; flex-direction: column; align-items: center; min-width: 0;
+  transform: translate3d(0, 1.25rem, 0); opacity: 0;
+  transition: transform 1.1s cubic-bezier(.22,1,.36,1), opacity .7s ease-out}
+.hero-wahana__item:nth-child(2) {flex-grow: 1.25}
+.hero-wahana[data-siap="true"] .hero-wahana__item {transform: none; opacity: 1}
+.hero-wahana[data-siap="true"] .hero-wahana__item:nth-child(2) {transition-delay: .11s}
+.hero-wahana[data-siap="true"] .hero-wahana__item:nth-child(3) {transition-delay: .22s}
+.hero-wahana__gambar {width: 100%; aspect-ratio: 1; display: block; overflow: visible}
+.hero-wahana__tangkai {position: relative; display: block; width: 1px; height: 3.2rem; background: var(--color-black)}
+.hero-wahana__tangkai::before {content: ""; position: absolute; top: -.24rem; left: 50%; transform: translateX(-50%);
+  width: .42rem; height: .42rem; border: 1px solid var(--color-black); border-radius: 50%; background: #fff}
+.hero-wahana__merek {display: block; margin: .9rem auto 0; height: 2.6rem; width: auto;
+  transform: translate3d(0, 1.25rem, 0); opacity: 0; transition: transform 1.1s .36s cubic-bezier(.22,1,.36,1), opacity .7s .36s ease-out}
+.hero-wahana[data-siap="true"] .hero-wahana__merek {transform: none; opacity: 1}
+
+/* Mekar: setiap bagian bertanda .mekar tumbuh dari titik pusatnya sendiri, berurutan lewat --i. */
+.hero-wahana .mekar {transform-box: fill-box; transform-origin: 50% 50%; transform: scale(0); opacity: 0}
+.hero-wahana .mekar--bawah {transform-origin: 50% 100%}
+.hero-wahana[data-siap="true"] .mekar {animation: mekar .9s cubic-bezier(.34,1.56,.64,1) forwards;
+  animation-delay: calc(.25s + var(--i, 0) * .07s)}
+@keyframes mekar {to {transform: scale(1); opacity: 1}}
+
+.hero-wahana .putar {transform-box: view-box; transform-origin: 100px 92px; animation: putar 26s linear infinite}
+@keyframes putar {to {transform: rotate(360deg)}}
+.hero-wahana .kabin {transform-box: fill-box; transform-origin: 50% 0; animation: putar-balik 26s linear infinite}
+@keyframes putar-balik {to {transform: rotate(-360deg)}}
+.hero-wahana .kereta {offset-rotate: auto; animation: meluncur 5.5s cubic-bezier(.45,.05,.55,.95) infinite}
+@keyframes meluncur {from {offset-distance: 0%} to {offset-distance: 100%}}
+.hero-wahana .ombak {animation: ombak 3.2s ease-in-out infinite alternate}
+.hero-wahana .ombak--2 {animation-duration: 4.1s; animation-delay: -1s}
+@keyframes ombak {from {transform: translateX(-6px)} to {transform: translateX(6px)}}
+.hero-wahana .perahu {transform-box: fill-box; transform-origin: 50% 100%; animation: goyang 3.2s ease-in-out infinite alternate}
+@keyframes goyang {from {transform: rotate(-5deg) translateY(1px)} to {transform: rotate(5deg) translateY(-2px)}}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-wahana__item, .hero-wahana__merek {transform: none; opacity: 1; transition: none}
+  .hero-wahana .mekar {transform: none; opacity: 1; animation: none}
+  .hero-wahana .putar, .hero-wahana .kabin, .hero-wahana .kereta, .hero-wahana .ombak, .hero-wahana .perahu {animation: none}
+  .batang__isi, .kolom-harian__isi, .titik-hidup, .notif-daftar__ikon {animation: none !important}
+}
+@media only screen and (max-width: 640px) {
+  .hero-wahana__baris {gap: .6rem; width: min(19rem, 100%); margin: 0 auto}
+  .hero-wahana__tangkai {display: none}
+  .hero-wahana__merek {height: 2rem}
+}
+
+/* Bukit di kaki halaman login, warnanya mengikuti palet baru lewat token brand. */
+.survey-login-hills span:nth-child(1) {background: var(--color-brand-3)}
+.survey-login-hills span:nth-child(2) {background: var(--color-brand-5)}
+.survey-login-hills span:nth-child(3) {background: var(--color-brand-7)}
+.survey-login-hills span:nth-child(4) {background: var(--color-brand-1)}
+.survey-login-hills span:nth-child(5) {background: var(--color-brand-2)}
+
+/* Tombol utama tema: jalur belakang biru RAJAWALI (dulu biru muda FSM) supaya teks putih kontras;
+   jalur depan oranye tetap menjadi warna yang menyapu masuk saat disorot. */
+.btn-plain__background path:first-child {fill: var(--color-brand-1)}
+.btn-plain__background path:last-child {fill: var(--color-brand-3)}
+.btn-plain--disabled {color: rgba(11, 32, 54, .35)}
+.btn-plain--secondary .btn-plain__background path:last-child {fill: var(--color-raja-pucat)}
+.btn-plain--secondary, .btn-plain--secondary:hover {color: var(--color-black)}
+.btn-plain--bahaya .btn-plain__background path:last-child {fill: var(--color-raja-merah)}
+.form__control::placeholder {text-transform: none}
+
+/* Menu aktif: biru RAJAWALI, bukan biru muda — kontras cukup di atas latar putih. */
+.site-head__menu .current-menu-item .menu-link {color: var(--color-brand-3)}
+.site-head__menu .current-menu-item .menu-link:before {background: var(--color-brand-1)}
+
+/* Ponsel: bidang intro halaman masuk di tema FSM kuning penuh selebar layar. RAJAWALI dominan
+   putih, jadi bidangnya diganti biru pucat dan kartu isiannya tetap putih. */
+@media only screen and (max-width: 640px) {
+  .survey-login-form {background: var(--color-raja-pucat)}
+  .raja-brand__label {display: none}
+}
