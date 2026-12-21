@@ -1,0 +1,127 @@
+@model InspeksiDaftarVm
+@{
+    ViewData["Title"] = "Inspeksi harian";
+    var f = Model.Form;
+}
+<partial name="_Kepala" model="Model.Kepala" />
+
+@if (f is not null)
+{
+    var pilihan = f.Papan.FirstOrDefault(p => p.W.Id == f.WahanaId);
+    <section class="app-panel app-panel--plain" id="form">
+        <header class="app-panel__intro">
+            <div>
+                <p class="eyebrow">FR-01 · Checklist inspeksi</p>
+                <h2>Isi checklist sebelum taman dibuka</h2>
+                <p class="app-panel__text">Pilih wahana, nilai kelima item. Hasil Layak hanya bila semua OK — satu item Tidak berarti wahana ditutup sementara.</p>
+            </div>
+        </header>
+        <form method="post" action="/inspeksi" class="form" data-checklist style="display:flex;flex-direction:column;gap:1.4rem">
+            @Html.AntiForgeryToken()
+            <div class="form__row" style="max-width:28rem">
+                <label class="t-t-sm" for="wahanaId">Wahana</label>
+                <select id="wahanaId" name="wahanaId" class="form__control" required>
+                    <option value="">Pilih wahana…</option>
+                    @foreach (var p in f.Papan)
+                    {
+                        <option value="@p.W.Id" selected="@(p.W.Id == f.WahanaId)">@p.W.Id · @p.W.Nama@(p.InspeksiHariIni is null ? "" : $" — sudah: {p.InspeksiHariIni}")</option>
+                    }
+                </select>
+            </div>
+
+            <div>
+                <div style="display:flex;justify-content:space-between;align-items:end;gap:1rem;margin-bottom:.6rem;flex-wrap:wrap">
+                    <p class="eyebrow" style="margin:0">Lima item checklist</p>
+                    <button type="button" class="tautan-aksi" data-semua-ok>Tandai semua OK</button>
+                </div>
+                <div class="checklist">
+                    @for (var i = 0; i < Aturan.Checklist.Length; i++)
+                    {
+                        var c = Aturan.Checklist[i];
+                        var v = f.Nilai.GetValueOrDefault(c.Kunci);
+                        <div class="checklist__item" data-label="@c.Label">
+                            <span class="checklist__no">0@(i + 1)</span>
+                            <span class="checklist__label">@c.Label<span class="checklist__bantu">@c.Bantu</span></span>
+                            <span class="checklist__pilih" role="radiogroup" aria-label="@c.Label">
+                                <input type="radio" id="@(c.Kunci)_ok" name="@c.Kunci" value="ok" checked="@(v == "ok")" required />
+                                <label for="@(c.Kunci)_ok">OK</label>
+                                <input type="radio" id="@(c.Kunci)_tidak" name="@c.Kunci" value="tidak" checked="@(v == "tidak")" />
+                                <label for="@(c.Kunci)_tidak">Tidak</label>
+                            </span>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="pratinjau-hasil" aria-live="polite"><span>0 dari 5 item terisi.</span></div>
+
+            <div class="form__row" data-catatan hidden>
+                <label class="t-t-sm" for="catatan">Temuan pada item yang tidak lolos (wajib)</label>
+                <textarea id="catatan" name="catatan" class="form__control" rows="3" maxlength="500" placeholder="mis. Rem cadangan tidak menahan pada uji putaran kedua.">@f.Catatan</textarea>
+            </div>
+
+            @if (f.Galat is not null)
+            {
+                <p role="alert" class="galat-form">@f.Galat</p>
+            }
+            <div class="form__action">@Tema.Tombol("Simpan hasil inspeksi", proses: "Menyimpan…")</div>
+        </form>
+    </section>
+}
+
+@if (Model.BelumDiinspeksi.Count > 0)
+{
+    <section class="app-panel@(f is null ? " app-panel--plain" : "")">
+        <header class="app-panel__intro">
+            <div>
+                <p class="eyebrow">Belum diinspeksi</p>
+                <h2>@Model.BelumDiinspeksi.Count wahana belum diperiksa hari ini</h2>
+            </div>
+        </header>
+        <div style="display:flex;flex-wrap:wrap;gap:.5rem">
+            @foreach (var p in Model.BelumDiinspeksi)
+            {
+                <a class="tautan-aksi" href="@(Model.BolehIsi ? $"/inspeksi?wahana={p.W.Id}#form" : $"/wahana/{p.W.Id}")">@Tema.IkonWahana(p.W.Id, p.W.Kategori, 20) @p.W.Nama</a>
+            }
+        </div>
+    </section>
+}
+
+<section class="app-panel">
+    <header class="app-panel__intro">
+        <div>
+            <p class="eyebrow">Riwayat</p>
+            <h2>Hasil inspeksi @Waktu.Tanggal(Model.Tanggal)</h2>
+        </div>
+        <form method="get" action="/inspeksi" style="display:flex;gap:.5rem;align-items:center" data-bebas>
+            <input type="date" name="tanggal" value="@Model.Tanggal.ToString("yyyy-MM-dd")" max="@Waktu.HariIni.ToString("yyyy-MM-dd")" class="form__control" style="width:auto" aria-label="Tanggal" />
+            <button class="tautan-aksi" type="submit">Lihat</button>
+        </form>
+    </header>
+    @if (Model.Data.Count == 0)
+    {
+        <p class="app-empty">Belum ada inspeksi pada tanggal ini.</p>
+    }
+    else
+    {
+        <div class="tabel-gulir">
+            <table class="tabel-raja">
+                <thead><tr><th>ID Inspeksi</th><th>Wahana</th><th>Operator</th><th>Item</th><th>Hasil</th><th>Selesai</th></tr></thead>
+                <tbody>
+                    @foreach (var i in Model.Data)
+                    {
+                        var item = Aturan.ItemDari(i);
+                        <tr>
+                            <td><a href="/inspeksi/@i.Id">@i.Id</a></td>
+                            <td><b>@i.Wahana.Nama</b></td>
+                            <td>@i.Operator.Nama<br /><span class="redup" style="font-size:.78rem">@i.OperatorId</span></td>
+                            <td class="angka">@item.Count(x => x.Value)/5 OK</td>
+                            <td>@Tema.Pil(i.Hasil, kecil: true)</td>
+                            <td class="angka">@Waktu.Jam(i.JamSelesai) @if (!i.TepatWaktu) { <span class="status-pill status-pill--kecil" data-status="Sedang">terlambat</span> }</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

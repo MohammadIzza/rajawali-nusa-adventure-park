@@ -1,0 +1,67 @@
+@model Inspeksi
+@{
+    ViewData["Title"] = Model.Id;
+    var item = Aturan.ItemDari(Model);
+    var layak = Model.Hasil == "Layak";
+    var laporan = ViewBag.Laporan as LaporanKerusakan;
+    var baru = (bool)ViewBag.Baru;
+    var bolehLapor = (bool)ViewBag.BolehLapor;
+}
+<section class="hasil-besar" data-hasil="@Model.Hasil">
+    <p class="eyebrow">Hasil inspeksi · @Model.Id</p>
+    <span class="hasil-besar__ikon" aria-hidden="true">
+        <svg viewBox="0 0 24 24">@if (layak) { <path d="M5 12.5l4.5 4.5L19 7.5" /> } else { <path d="M7 7l10 10M17 7L7 17" /> }</svg>
+    </span>
+    <h1 class="page-title">@Model.Hasil</h1>
+    <p class="t-t-md" style="max-width:36rem;margin:0;color:var(--color-black)">
+        <b>@Model.Wahana.Nama</b> diperiksa oleh @Model.Operator.Nama, selesai pukul @Waktu.Jam(Model.JamSelesai) @Waktu.Singkatan
+        @(Model.TepatWaktu ? "— tepat waktu." : "— melewati target 08.30.")
+    </p>
+    <div class="hasil-item">
+        @foreach (var c in Aturan.Checklist)
+        {
+            <span data-ok="@(item[c.Kunci] ? "true" : "false")">@(item[c.Kunci] ? "✓" : "✕") @c.Label</span>
+        }
+    </div>
+    @if (Model.Catatan.Length > 0)
+    {
+        <p style="margin:0;max-width:40rem;font-size:.9rem"><b>Catatan:</b> @Model.Catatan</p>
+    }
+</section>
+
+@if (!layak)
+{
+    @if (laporan is null)
+    {
+        <div class="sorot" data-nada="oranye">
+            <span class="sorot__ikon">!</span>
+            <div>
+                <b>@Model.Wahana.Nama ditutup sementara.</b> Petugas loket sudah menerima notifikasi. Buat laporan kerusakan supaya teknisi bisa mulai memperbaiki.
+                @if (bolehLapor)
+                {
+                    <div style="margin-top:.8rem"><a class="tautan-aksi tautan-aksi--utama" href="/laporan/baru?inspeksi=@Model.Id">Buat laporan kerusakan →</a></div>
+                }
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="sorot">
+            <span class="sorot__ikon">🔧</span>
+            <div>Laporan <a href="/laporan/@laporan.Id">@laporan.Id</a> sudah dibuat untuk temuan ini — status @Tema.Pil(laporan.Status, kecil: true).</div>
+        </div>
+    }
+}
+else if (baru)
+{
+    <div class="sorot" data-nada="hijau">
+        <span class="sorot__ikon">✓</span>
+        <div>Tersimpan. Wahana berstatus <b>@Model.Wahana.StatusOperasional</b>@(Model.Wahana.StatusOperasional == StatusWahana.Buka ? " dan siap menerima pengunjung." : " karena masih ada laporan kerusakan yang terbuka.")</div>
+    </div>
+}
+
+<div style="display:flex;gap:.5rem;flex-wrap:wrap">
+    <a class="tautan-aksi" href="/dashboard">← Beranda</a>
+    <a class="tautan-aksi" href="/inspeksi">Daftar inspeksi</a>
+    <a class="tautan-aksi" href="/wahana/@Model.WahanaId">Detail @Model.Wahana.Nama</a>
+</div>
