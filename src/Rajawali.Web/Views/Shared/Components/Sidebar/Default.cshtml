@@ -1,83 +1,55 @@
 @model SidebarVm
 @*
-  Kerangka SidebarNav tema survei FSM: tautan memakai markah menu tema (.site-head__menu > .menu-item >
-  .menu-link > .menu-item__text) sehingga huruf, jarak, warna aktif, dan transisinya sama persis.
-  Desktop: sidebar tetap di kiri. Ponsel: bilah ringkas + drawer (dibuka oleh rajawali.js).
+  Menu samping kartu putih (aside-menu Metronic), sama dengan v_asidemenu PPM SIPP:
+  ikon SVG duotone, judul seksi "menu-section", dan lencana merah untuk notifikasi belum dibaca.
 *@
 @{
-    var inisial = Model.U.Nama.Trim()[..1].ToUpperInvariant();
+    var ikon = new Dictionary<string, string>
+    {
+        ["/dashboard"] = "beranda", ["/inspeksi"] = "checklist", ["/laporan"] = "alat", ["/wahana"] = "papan",
+        ["/notifikasi"] = "lonceng", ["/rekomendasi"] = "rute", ["/pemantauan"] = "grafik", ["/admin/pengguna"] = "pengguna",
+    };
+    var operasional = new[] { "/inspeksi", "/laporan", "/wahana" };
+    var layanan = new[] { "/notifikasi", "/rekomendasi", "/pemantauan" };
+    IEnumerable<TautanMenu> Ambil(string[] hrefs) => Model.Utama.Where(l => hrefs.Contains(l.Href));
 }
 @{
-    async Task IsiNav()
+    void Item(TautanMenu l)
     {
-        <nav class="survey-side__nav" aria-label="Menu utama">
-            <ul class="site-head__menu site-head__menu--stack">
-                @foreach (var l in Model.Utama)
+        <li class="menu-item @(l.Aktif ? "menu-item-active" : "")" aria-haspopup="true">
+            <a href="@l.Href" class="menu-link">
+                <span class="svg-icon menu-icon">@Html.Raw(Tema.IkonSvg(ikon.GetValueOrDefault(l.Href, "papan")))</span>
+                <span class="menu-text">@l.Label</span>
+                @if (l.Lencana is not null)
                 {
-                    <li class="menu-item@(l.Aktif ? " current-menu-item" : "")">
-                        <a href="@l.Href" class="menu-link" aria-current="@(l.Aktif ? "page" : null)">
-                            <span class="menu-item__text" data-text="@l.Label">@l.Label</span>
-                            @if (l.Lencana is not null)
-                            {
-                                <span class="lencana" data-lencana="notifikasi" hidden="@(l.Lencana == 0)">@l.Lencana</span>
-                            }
-                            <span class="menu-link__muat" aria-hidden="true"></span>
-                        </a>
-                    </li>
+                    <span class="menu-label"><span class="label label-rounded label-danger" data-lencana="notifikasi" @(l.Lencana == 0 ? "hidden" : "")>@l.Lencana</span></span>
                 }
-            </ul>
-            @if (Model.Admin.Count > 0)
-            {
-                <p class="eyebrow survey-side__section">Admin TI</p>
-                <ul class="site-head__menu site-head__menu--stack">
-                    @foreach (var l in Model.Admin)
-                    {
-                        <li class="menu-item@(l.Aktif ? " current-menu-item" : "")">
-                            <a href="@l.Href" class="menu-link" aria-current="@(l.Aktif ? "page" : null)">
-                                <span class="menu-item__text" data-text="@l.Label">@l.Label</span>
-                                <span class="menu-link__muat" aria-hidden="true"></span>
-                            </a>
-                        </li>
-                    }
-                </ul>
-            }
-        </nav>
-        <div class="survey-side__foot">
-            <div class="survey-side__user">
-                <span class="survey-side__avatar" aria-hidden="true">@inisial</span>
-                <span class="survey-side__who">
-                    <span class="survey-side__name">@Model.U.Nama</span>
-                    <span class="survey-side__role">@Peran.Label(Model.U.Peran) · @Model.U.Id</span>
-                </span>
-            </div>
-            <form method="post" action="/keluar" class="mt-1">
-                @Html.AntiForgeryToken()
-                <button type="submit" class="w-full rounded-lg border border-[var(--border)] px-3 py-2 app-text-sm font-medium text-[var(--foreground)] transition hover:bg-black/[0.03]">Keluar</button>
-            </form>
-        </div>
+            </a>
+        </li>
     }
 }
+<div class="aside aside-left d-flex flex-column flex-row-auto" id="kt_aside">
+    <div class="aside-menu-wrapper flex-column-fluid" id="kt_aside_menu_wrapper">
+        <div id="kt_aside_menu" class="aside-menu aside-menu-dropdown min-h-lg-800px" data-menu-vertical="1" data-menu-dropdown="1" data-menu-scroll="0" data-menu-dropdown-timeout="500">
+            <ul class="menu-nav">
+                @foreach (var l in Model.Utama.Where(l => l.Href == "/dashboard")) { Item(l); }
 
-<aside class="survey-side sticky top-0 hidden h-screen w-56 shrink-0 flex-col lg:flex">
-    @{ await IsiNav(); }
-</aside>
-
-<div class="survey-side__bar lg:hidden">
-    <a href="/dashboard" class="survey-side__bar-logo" aria-label="Beranda RAJAWALI">@Tema.Merek(30, false)</a>
-    <button type="button" data-drawer-buka aria-expanded="false" aria-controls="mobile-sidebar" aria-label="Buka menu" class="s__toggle survey-side__toggle">
-        <span class="s__toggle__lines"><span class="s__toggle__line"></span><span class="s__toggle__line"></span></span>
-    </button>
-</div>
-
-<div id="mobile-sidebar" class="fixed inset-0 z-30 lg:hidden" hidden>
-    <button type="button" aria-label="Tutup menu" data-drawer-tutup class="absolute inset-0 bg-black/30"></button>
-    <div role="dialog" aria-modal="true" aria-label="Menu" class="survey-side survey-side--drawer absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col">
-        <button type="button" data-drawer-tutup aria-label="Tutup menu" class="s__toggle survey-side__toggle survey-side__close is-opened">
-            <span class="s__toggle__lines"><span class="s__toggle__line"></span><span class="s__toggle__line"></span></span>
-        </button>
-        <div class="survey-side__drawer-head">
-            <a href="/dashboard" class="survey-side__drawer-brand">@Tema.Merek(34, false)</a>
+                @if (Ambil(operasional).Any())
+                {
+                    <li class="menu-section"><h4 class="menu-text">Operasional Wahana</h4><i class="menu-icon ki ki-bold-more-hor icon-md"></i></li>
+                    @foreach (var l in Ambil(operasional)) { Item(l); }
+                }
+                @if (Ambil(layanan).Any())
+                {
+                    <li class="menu-section"><h4 class="menu-text">Layanan &amp; Pemantauan</h4><i class="menu-icon ki ki-bold-more-hor icon-md"></i></li>
+                    @foreach (var l in Ambil(layanan)) { Item(l); }
+                }
+                @if (Model.Admin.Count > 0)
+                {
+                    <li class="menu-section"><h4 class="menu-text">Akun</h4><i class="menu-icon ki ki-bold-more-hor icon-md"></i></li>
+                    @foreach (var l in Model.Admin) { Item(l); }
+                }
+            </ul>
         </div>
-        @{ await IsiNav(); }
     </div>
 </div>

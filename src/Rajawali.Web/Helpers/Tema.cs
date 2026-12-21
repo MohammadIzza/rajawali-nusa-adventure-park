@@ -4,65 +4,91 @@ using Microsoft.AspNetCore.Html;
 namespace Rajawali.Web.Helpers;
 
 /// <summary>
-/// Potongan markah tema yang dipakai berulang di view: tombol .btn-plain, pil status, lambang
-/// RAJAWALI, dan ikon garis tiap wahana. Ditulis sebagai HTML jadi supaya bentuknya persis sama
-/// dengan komponen React di tema survei FSM.
+/// Potongan markah tema Metronic 7 (sama dengan aplikasi PPM SIPP) yang dipakai berulang di view:
+/// label status, ikon SVG duotone, lambang RAJAWALI, dan ikon garis tiap wahana.
 /// </summary>
 public static class Tema
 {
     static string E(string s) => HtmlEncoder.Default.Encode(s);
 
-    /// <summary>Tombol utama tema (.btn-plain): pil dengan panah yang meluncur masuk saat disorot.</summary>
-    public static IHtmlContent Tombol(string teks, string? proses = null, string varian = "primary", string ukuran = "md",
-        string kelas = "", string type = "submit", string? name = null, string? value = null) =>
-        new HtmlString(
-            $"<button type=\"{type}\" class=\"btn-plain btn-plain--{varian}{(ukuran == "md" ? "" : $" btn-plain--{ukuran}")} {kelas}\"" +
-            $"{(proses is null ? "" : $" data-proses=\"{E(proses)}\"")}{(name is null ? "" : $" name=\"{E(name)}\" value=\"{E(value ?? "")}\"")}>" +
-            "<span class=\"btn-plain__inner\"><svg viewBox=\"0 0 10 10\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" class=\"btn-plain__background\" preserveAspectRatio=\"none\" aria-hidden=\"true\">" +
-            "<path d=\"M 0 0 L 10 0 L 10 10 L 0 10\" class=\"btn-plain__path\"/><path d=\"M 0 0 L 10 0 L 10 10 L 0 10\" class=\"btn-plain__path\"/></svg>" +
-            $"<span class=\"btn-plain__text\">{E(teks)}</span><span class=\"btn-plain__arrow\"></span></span></button>");
-
-    /// <summary>Pil status — warnanya dari rajawali.css berdasarkan data-status.</summary>
-    public static IHtmlContent Pil(string status, bool kecil = false, string? teks = null)
+    /// <summary>Warna Metronic untuk tiap status/tingkat: primary, success, warning, danger, info.</summary>
+    public static string Warna(string status) => status switch
     {
-        var hidup = status is "Buka" or "Tutup Sementara" or "Dalam Perbaikan";
-        return new HtmlString($"<span class=\"status-pill{(kecil ? " status-pill--kecil" : "")}\" data-status=\"{E(status)}\">" +
-            $"{(hidup ? "<span class=\"titik-hidup\" aria-hidden=\"true\"></span>" : "")}{E(teks ?? status)}</span>");
+        "Buka" or "Layak" or "Selesai" or "Terkirim" or "Aktif" => "success",
+        "Tutup Sementara" or "Dilaporkan" or "Sedang" or "Belum" => "warning",
+        "Dalam Perbaikan" or "Penutupan" => "info",
+        "Tidak Layak" or "Berat" or "Gagal" or "Nonaktif" => "danger",
+        "Ringan" or "Dibuka Kembali" => "primary",
+        _ => "dark",
+    };
+
+    /// <summary>Label status: label label-inline label-light-*, persis gaya kolom status di PPM SIPP.</summary>
+    public static IHtmlContent Pil(string status, bool kecil = false, string? teks = null, bool solid = false) =>
+        new HtmlString($"<span class=\"label label-inline {(solid ? "label-" : "label-light-")}{Warna(status)} font-weight-bold{(kecil ? "" : " label-lg")}\">" +
+                       $"{(status is "Buka" or "Tutup Sementara" or "Dalam Perbaikan" ? "<span class=\"label label-dot mr-2 label-" + Warna(status) + " raja-denyut\"></span>" : "")}" +
+                       $"{E(teks ?? status)}</span>");
+
+    /// <summary>Ikon SVG duotone Metronic (lapisan transparan + lapisan penuh), diwarnai lewat kelas svg-icon-*.</summary>
+    public static IHtmlContent Ikon(string nama, string kelas = "svg-icon-primary", string ukuran = "svg-icon-xl") =>
+        new HtmlString($"<span class=\"svg-icon {kelas} {ukuran}\">{IkonSvg(nama)}</span>");
+
+    public static string IkonSvg(string nama) => "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24px\" height=\"24px\" viewBox=\"0 0 24 24\"><g stroke=\"none\" stroke-width=\"1\" fill=\"none\" fill-rule=\"evenodd\"><rect x=\"0\" y=\"0\" width=\"24\" height=\"24\"/>" + (nama switch
+    {
+        "beranda" => "<path d=\"M3.95709826,8.41510662 L11.47855,3.81866389 C11.7986624,3.62303967 12.2013376,3.62303967 12.52145,3.81866389 L20.0429,8.41510662 C20.6374094,8.77841341 21,9.42493654 21,10.1216692 L21,19.0000642 C21,20.1046337 20.1045695,21.0000642 19,21.0000642 L4.99998155,21.0000673 C3.89541205,21.0000673 2.99998155,20.1046368 2.99998155,19.0000673 L2.99999828,10.1216672 C2.99999935,9.42493561 3.36258984,8.77841335 3.95709826,8.41510662 Z M10,13 C9.44771525,13 9,13.4477153 9,14 L9,17 C9,17.5522847 9.44771525,18 10,18 L14,18 C14.5522847,18 15,17.5522847 15,17 L15,14 C15,13.4477153 14.5522847,13 14,13 L10,13 Z\" fill=\"#000000\"/>",
+        "checklist" => "<path d=\"M8,3 L8,3.5 C8,4.32842712 8.67157288,5 9.5,5 L14.5,5 C15.3284271,5 16,4.32842712 16,3.5 L16,3 L18,3 C19.1045695,3 20,3.8954305 20,5 L20,21 C20,22.1045695 19.1045695,23 18,23 L6,23 C4.8954305,23 4,22.1045695 4,21 L4,5 C4,3.8954305 4.8954305,3 6,3 L8,3 Z\" fill=\"#000000\" opacity=\"0.3\"/><path d=\"M10.875,15.75 C10.6354167,15.75 10.3958333,15.6541667 10.2041667,15.4625 L8.2875,13.5458333 C7.90416667,13.1625 7.90416667,12.5875 8.2875,12.2041667 C8.67083333,11.8208333 9.29375,11.8208333 9.62916667,12.2041667 L10.875,13.45 L14.0375,10.2875 C14.4208333,9.90416667 14.9958333,9.90416667 15.3791667,10.2875 C15.7625,10.6708333 15.7625,11.2458333 15.3791667,11.6291667 L11.5458333,15.4625 C11.3541667,15.6541667 11.1145833,15.75 10.875,15.75 Z\" fill=\"#000000\"/><path d=\"M11,2 C11,1.44771525 11.4477153,1 12,1 C12.5522847,1 13,1.44771525 13,2 L14.5,2 C14.7761424,2 15,2.22385763 15,2.5 L15,3.5 C15,3.77614237 14.7761424,4 14.5,4 L9.5,4 C9.22385763,4 9,3.77614237 9,3.5 L9,2.5 C9,2.22385763 9.22385763,2 9.5,2 L11,2 Z\" fill=\"#000000\"/>",
+        "alat" => "<path d=\"M15.9497475,3.80761184 L13.0246125,6.73274681 L13.0246125,8.47488136 C13.0246125,8.74102414 13.2403668,8.95677843 13.5065096,8.95677843 L15.2486441,8.95677843 L18.1737791,6.03164346 C19.2245733,8.33813502 18.7976236,11.1460707 16.8936882,13.0500062 C15.1005052,14.8431891 12.5085813,15.2941498 10.2799624,14.4026783 L5.03033009,19.6522906 C4.24928152,20.4333392 2.98295155,20.4333392 2.20190296,19.6522906 C1.42085437,18.871242 1.42085437,17.604912 2.20190296,16.8238634 L7.45152525,11.5742511 C6.5600538,9.34563219 7.01101448,6.75370832 8.80419741,4.96052539 C10.7081328,3.05659 13.5160685,2.62964035 15.8225601,3.68043456 L15.9497475,3.80761184 Z\" fill=\"#000000\"/>",
+        "papan" => "<rect fill=\"#000000\" x=\"4\" y=\"4\" width=\"7\" height=\"7\" rx=\"1.5\"/><path d=\"M5.5,13 L9.5,13 C10.3284271,13 11,13.6715729 11,14.5 L11,18.5 C11,19.3284271 10.3284271,20 9.5,20 L5.5,20 C4.67157288,20 4,19.3284271 4,18.5 L4,14.5 C4,13.6715729 4.67157288,13 5.5,13 Z M14.5,4 L18.5,4 C19.3284271,4 20,4.67157288 20,5.5 L20,9.5 C20,10.3284271 19.3284271,11 18.5,11 L14.5,11 C13.6715729,11 13,10.3284271 13,9.5 L13,5.5 C13,4.67157288 13.6715729,4 14.5,4 Z M14.5,13 L18.5,13 C19.3284271,13 20,13.6715729 20,14.5 L20,18.5 C20,19.3284271 19.3284271,20 18.5,20 L14.5,20 C13.6715729,20 13,19.3284271 13,18.5 L13,14.5 C13,13.6715729 13.6715729,13 14.5,13 Z\" fill=\"#000000\" opacity=\"0.3\"/>",
+        "lonceng" => "<path d=\"M17,12 L18.5,12 C19.3284271,12 20,12.6715729 20,13.5 C20,14.3284271 19.3284271,15 18.5,15 L5.5,15 C4.67157288,15 4,14.3284271 4,13.5 C4,12.6715729 4.67157288,12 5.5,12 L7,12 L7.5582739,6.97553494 C7.80974924,4.71225688 9.72279394,3 12,3 C14.2772061,3 16.1902508,4.71225688 16.4417261,6.97553494 L17,12 Z\" fill=\"#000000\"/><rect fill=\"#000000\" opacity=\"0.3\" x=\"10\" y=\"16\" width=\"4\" height=\"4\" rx=\"2\"/>",
+        "rute" => "<path d=\"M13,18.9450712 L13,20 L14,20 C15.1045695,20 16,20.8954305 16,22 L8,22 C8,20.8954305 8.8954305,20 10,20 L11,20 L11,18.9448245 C9.02872877,18.7261967 7.20827378,17.866394 5.79372555,16.5182701 L4.73856106,17.6741866 C4.36621808,18.0820826 3.73370941,18.110904 3.32581341,17.7385611 C2.9179174,17.3662181 2.88909597,16.7337094 3.26143894,16.3258134 L5.04940685,14.367122 C5.46150313,13.9156769 6.17860937,13.9363085 6.56406875,14.4106998 C7.88623094,16.037907 9.86320756,17 12,17 C15.8659932,17 19,13.8659932 19,10 C19,7.73468744 17.9175842,5.65198725 16.1214335,4.34123851 C15.6753081,4.01567657 15.5775721,3.39010038 15.903134,2.94397499 C16.228696,2.49784959 16.8542722,2.4001136 17.3003976,2.72567554 C19.6071362,4.40902808 21,7.08906798 21,10 C21,14.6325537 17.4999505,18.4476269 13,18.9450712 Z\" fill=\"#000000\" fill-rule=\"nonzero\"/><circle fill=\"#000000\" opacity=\"0.3\" cx=\"12\" cy=\"10\" r=\"6\"/>",
+        "grafik" => "<rect fill=\"#000000\" opacity=\"0.3\" x=\"12\" y=\"4\" width=\"3\" height=\"13\" rx=\"1.5\"/><rect fill=\"#000000\" opacity=\"0.3\" x=\"7\" y=\"9\" width=\"3\" height=\"8\" rx=\"1.5\"/><path d=\"M5,19 L20,19 C20.5522847,19 21,19.4477153 21,20 C21,20.5522847 20.5522847,21 20,21 L4,21 C3.44771525,21 3,20.5522847 3,20 L3,4 C3,3.44771525 3.44771525,3 4,3 C4.55228475,3 5,3.44771525 5,4 L5,19 Z\" fill=\"#000000\" fill-rule=\"nonzero\"/><rect fill=\"#000000\" opacity=\"0.3\" x=\"17\" y=\"11\" width=\"3\" height=\"6\" rx=\"1.5\"/>",
+        "pengguna" => "<path d=\"M18,14 C16.3431458,14 15,12.6568542 15,11 C15,9.34314575 16.3431458,8 18,8 C19.6568542,8 21,9.34314575 21,11 C21,12.6568542 19.6568542,14 18,14 Z M9,11 C6.790861,11 5,9.209139 5,7 C5,4.790861 6.790861,3 9,3 C11.209139,3 13,4.790861 13,7 C13,9.209139 11.209139,11 9,11 Z\" fill=\"#000000\" fill-rule=\"nonzero\" opacity=\"0.3\"/><path d=\"M17.6011961,15.0006174 C21.0077043,15.0378534 23.7891749,16.7601418 23.9984937,20.4 C24.0069246,20.5466056 23.9984937,21 23.4559499,21 L19.6,21 C19.6,18.7490654 18.8562935,16.6718327 17.6011961,15.0006174 Z M0.00065168429,20.1992055 C0.388258525,15.4265159 4.26191235,13 8.98334134,13 C13.7712164,13 17.7048837,15.2931929 17.9979143,20.2 C18.0095879,20.3954741 17.9979143,21 17.2466999,21 C13.541124,21 8.03472472,21 0.727502227,21 C0.476712155,21 -0.0204617505,20.45918 0.00065168429,20.1992055 Z\" fill=\"#000000\" fill-rule=\"nonzero\"/>",
+        "pengguna1" => "<path d=\"M12,11 C9.790861,11 8,9.209139 8,7 C8,4.790861 9.790861,3 12,3 C14.209139,3 16,4.790861 16,7 C16,9.209139 14.209139,11 12,11 Z\" fill=\"#000000\" fill-rule=\"nonzero\" opacity=\"0.3\"/><path d=\"M3.00065168,20.1992055 C3.38825852,15.4265159 7.26191235,13 11.9833413,13 C16.7712164,13 20.7048837,15.2931929 20.9979143,20.2 C21.0095879,20.3954741 20.9979143,21 20.2466999,21 C16.541124,21 11.0347247,21 3.72750223,21 C3.47671215,21 2.97953825,20.45918 3.00065168,20.1992055 Z\" fill=\"#000000\" fill-rule=\"nonzero\"/>",
+        "surat" => "<path d=\"M21,12.0829584 C20.6747915,12.0283988 20.3407122,12 20,12 C16.6862915,12 14,14.6862915 14,18 C14,18.3407122 14.0283988,18.6747915 14.0829584,19 L5,19 C3.8954305,19 3,18.1045695 3,17 L3,8 C3,6.8954305 3.8954305,6 5,6 L19,6 C20.1045695,6 21,6.8954305 21,8 L21,12.0829584 Z\" fill=\"#000000\"/><circle fill=\"#000000\" opacity=\"0.3\" cx=\"19.5\" cy=\"17.5\" r=\"2.5\"/>",
+        "kunci" => "<path d=\"M7,10 L7,8 C7,5.23857625 9.23857625,3 12,3 C14.7614237,3 17,5.23857625 17,8 L17,10 L18,10 C19.1045695,10 20,10.8954305 20,12 L20,18 C20,19.1045695 19.1045695,20 18,20 L6,20 C4.8954305,20 4,19.1045695 4,18 L4,12 C4,10.8954305 4.8954305,10 6,10 L7,10 Z M12,5 C10.3431458,5 9,6.34314575 9,8 L9,10 L15,10 L15,8 C15,6.34314575 13.6568542,5 12,5 Z\" fill=\"#000000\"/>",
+        "peringatan" => "<path d=\"M11.1669899,4.49941818 L2.82535718,19.5143571 C2.557144,19.9971408 2.7310878,20.6059441 3.21387153,20.8741573 C3.36242953,20.9566895 3.52957021,21 3.69951446,21 L21.2169432,21 C21.7692279,21 22.2169432,20.5522847 22.2169432,20 C22.2169432,19.8159952 22.1661743,19.6355579 22.070225,19.47855 L12.894429,4.4636111 C12.6064401,3.99235656 11.9909517,3.84379039 11.5196972,4.13177928 C11.3723594,4.22181902 11.2508468,4.34847583 11.1669899,4.49941818 Z\" fill=\"#000000\" opacity=\"0.3\"/><rect fill=\"#000000\" x=\"11\" y=\"9\" width=\"2\" height=\"7\" rx=\"1\"/><rect fill=\"#000000\" x=\"11\" y=\"17\" width=\"2\" height=\"2\" rx=\"1\"/>",
+        "centang" => "<circle fill=\"#000000\" opacity=\"0.3\" cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M16.7689447,7.81768175 C17.1457787,7.41393107 17.7785676,7.39211077 18.1823183,7.76894473 C18.5860689,8.1457787 18.6078892,8.77856757 18.2310553,9.18231825 L11.2310553,16.6823183 C10.8654446,17.0740439 10.2560456,17.107974 9.84920863,16.7592566 L6.34920863,13.7592566 C5.92988278,13.3998345 5.88132125,12.7685345 6.2407434,12.3492086 C6.60016555,11.9298828 7.23146553,11.8813212 7.65079137,12.2407434 L10.4229928,14.616916 L16.7689447,7.81768175 Z\" fill=\"#000000\" fill-rule=\"nonzero\"/>",
+        "silang" => "<circle fill=\"#000000\" opacity=\"0.3\" cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12.0355339,10.6213203 L14.863961,7.79289322 C15.2544853,7.40236893 15.8876503,7.40236893 16.2781746,7.79289322 C16.6686989,8.18341751 16.6686989,8.81658249 16.2781746,9.20710678 L13.4497475,12.0355339 L16.2781746,14.863961 C16.6686989,15.2544853 16.6686989,15.8876503 16.2781746,16.2781746 C15.8876503,16.6686989 15.2544853,16.6686989 14.863961,16.2781746 L12.0355339,13.4497475 L9.20710678,16.2781746 C8.81658249,16.6686989 8.18341751,16.6686989 7.79289322,16.2781746 C7.40236893,15.8876503 7.40236893,15.2544853 7.79289322,14.863961 L10.6213203,12.0355339 L7.79289322,9.20710678 C7.40236893,8.81658249 7.40236893,8.18341751 7.79289322,7.79289322 C8.18341751,7.40236893 8.81658249,7.40236893 9.20710678,7.79289322 L12.0355339,10.6213203 Z\" fill=\"#000000\"/>",
+        "jam" => "<path d=\"M12,22 C7.02943725,22 3,17.9705627 3,13 C3,8.02943725 7.02943725,4 12,4 C16.9705627,4 21,8.02943725 21,13 C21,17.9705627 16.9705627,22 12,22 Z\" fill=\"#000000\" opacity=\"0.3\"/><path d=\"M11.9630156,7.5 L12.0475062,7.5 C12.3043819,7.5 12.5194647,7.69464724 12.5450248,7.95024814 L13,12.5 L16.2480695,14.3560397 C16.403857,14.4450611 16.5,14.6107328 16.5,14.7901613 L16.5,15 C16.5,15.2109164 16.3290185,15.3818979 16.1181021,15.3818979 C16.0841582,15.3818979 16.0503659,15.3773725 16.0176181,15.3684413 L11.3986612,14.1087258 C11.1672824,14.0456225 11.0132986,13.8271186 11.0316926,13.5879956 L11.4644883,7.96165175 C11.4845267,7.70115317 11.7017474,7.5 11.9630156,7.5 Z\" fill=\"#000000\"/>",
+        _ => "<circle fill=\"#000000\" cx=\"12\" cy=\"12\" r=\"6\"/>",
+    }) + "</g></svg>";
+
+    /// <summary>Lambang sayap rajawali. Versi putih dipakai di atas header bergradasi.</summary>
+    public static IHtmlContent Lambang(int size = 40, bool putih = false) => new HtmlString(
+        $"<svg width=\"{size}\" height=\"{size}\" viewBox=\"0 0 48 48\" aria-hidden=\"true\">" +
+        $"<path d=\"M4 30 C10 14 22 8 44 6 C34 12 28 18 25 27 Z\" fill=\"{(putih ? "#ffffff" : "#6993FF")}\"/>" +
+        $"<path d=\"M10 34 C16 24 24 20 38 19 C31 24 27 29 25 35 Z\" fill=\"{(putih ? "rgba(255,255,255,.6)" : "#1BC5BD")}\"/>" +
+        "<path d=\"M17 38 L25 35 L23 44 Z\" fill=\"#FFA800\"/><circle cx=\"33\" cy=\"12.5\" r=\"2.2\" fill=\"#F64E60\"/></svg>");
+
+    /// <summary>Logo teks seperti logo FSM di header PPM: lambang + tiga baris (kecil, tebal kapital, kecil).</summary>
+    public static IHtmlContent Logo(bool putih = true, int tinggi = 40)
+    {
+        var w = putih ? "#ffffff" : "#3F4254";
+        var a = putih ? "rgba(255,255,255,.85)" : "#6993FF";
+        return new HtmlString(
+            $"<span class=\"d-inline-flex align-items-center\" style=\"height:{tinggi}px\">{Lambang(tinggi - 4, putih)}" +
+            $"<span class=\"d-flex flex-column ml-2\" style=\"line-height:1.05\">" +
+            $"<span style=\"font-size:{tinggi * 0.24}px;color:{a}\">Nusa Adventure Park</span>" +
+            $"<span style=\"font-size:{tinggi * 0.4}px;font-weight:700;letter-spacing:.02em;color:{w}\">RAJAWALI</span>" +
+            $"<span style=\"font-size:{tinggi * 0.22}px;color:{a}\">SISTEM OPERASIONAL WAHANA</span></span></span>");
     }
 
-    /// <summary>Lambang sayap rajawali: dua sapuan biru, ekor oranye, titik ungu.</summary>
-    public static IHtmlContent Lambang(int size = 40) => new HtmlString(
-        $"<svg width=\"{size}\" height=\"{size}\" viewBox=\"0 0 48 48\" aria-hidden=\"true\">" +
-        "<path d=\"M4 30 C10 14 22 8 44 6 C34 12 28 18 25 27 Z\" fill=\"#0040a0\"/>" +
-        "<path d=\"M10 34 C16 24 24 20 38 19 C31 24 27 29 25 35 Z\" fill=\"#8fc0f2\"/>" +
-        "<path d=\"M17 38 L25 35 L23 44 Z\" fill=\"#f1792e\"/><circle cx=\"33\" cy=\"12.5\" r=\"2.2\" fill=\"#9b1fbf\"/></svg>");
+    const string N = "#3F4254";
+    const string G = "fill=\"none\" stroke=\"#3F4254\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"";
 
-    /// <summary>Kunci merek: lambang + "rajawali" + nama taman (+ label sistem).</summary>
-    public static IHtmlContent Merek(int size = 40, bool label = true) => new HtmlString(
-        $"<span class=\"raja-brand\">{Lambang(size)}" +
-        "<span style=\"display:flex;flex-direction:column;line-height:1\">" +
-        $"<span style=\"font-weight:700;font-size:{size * 0.5}px;letter-spacing:-.02em;color:var(--color-black)\">rajawali</span>" +
-        $"<span style=\"font-size:{size * 0.22}px;letter-spacing:.14em;text-transform:uppercase;color:var(--color-brand-7);margin-top:3px;font-weight:600\">Nusa Adventure Park</span></span>" +
-        (label ? "<span class=\"raja-brand__label\"><b>Sistem Operasional Wahana</b>Inspeksi · Kerusakan · Status</span>" : "") +
-        "</span>");
-
-    const string N = "#0b2036";
-    const string G = "fill=\"none\" stroke=\"#0b2036\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"";
-
-    static readonly Dictionary<string, string> Ikon = new()
+    static readonly Dictionary<string, string> IkonGaris = new()
     {
-        ["bianglala"] = $"<circle cx=\"16\" cy=\"13\" r=\"9\" {G}/><circle cx=\"16\" cy=\"13\" r=\"2\" fill=\"#f1792e\"/><path d=\"M16 4v18M7 13h18M9.6 6.6l12.8 12.8M22.4 6.6 9.6 19.4\" {G} stroke-width=\"1.2\"/><path d=\"M11 29l5-16 5 16M8 29h16\" {G}/>",
-        ["coaster"] = $"<path d=\"M3 26c5 0 5-16 11-16s4 12 8 12 4-9 7-9\" {G}/><rect x=\"10\" y=\"7\" width=\"7\" height=\"4.5\" rx=\"1.5\" fill=\"#0040a0\" transform=\"rotate(-8 13 9)\"/><path d=\"M6 26v4M14 12v18M22 22v8M29 14v16\" {G} stroke-width=\"1.2\"/>",
-        ["ayun"] = $"<path d=\"M16 4l-9 22M16 4l9 22M5 29h22\" {G}/><path d=\"M16 4l7 11\" {G}/><circle cx=\"23.5\" cy=\"16.5\" r=\"3.5\" fill=\"#9b1fbf\"/>",
-        ["menara"] = $"<path d=\"M13 29V5h6v24M9 29h14M16 2v3\" {G}/><rect x=\"10\" y=\"15\" width=\"12\" height=\"4\" rx=\"1.5\" fill=\"#f1792e\"/><path d=\"M8 20l-2 3M24 20l2 3\" {G} stroke-width=\"1.2\"/>",
-        ["kereta"] = $"<rect x=\"4\" y=\"11\" width=\"11\" height=\"11\" rx=\"2\" {G}/><rect x=\"17\" y=\"13\" width=\"11\" height=\"9\" rx=\"2\" fill=\"#8fc0f2\" stroke=\"{N}\" stroke-width=\"2\"/><path d=\"M7 15h5M15 19h2\" {G}/><circle cx=\"8\" cy=\"25\" r=\"2\" {G}/><circle cx=\"21\" cy=\"25\" r=\"2\" {G}/><path d=\"M2 28h28\" {G}/>",
-        ["komidi"] = $"<path d=\"M4 11l12-7 12 7z\" fill=\"#ffd23f\" stroke=\"{N}\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M6 11v15M26 11v15M16 11v15M3 27h26\" {G}/><path d=\"M9 18c1-2 4-2 4 0v3\" {G} stroke-width=\"1.5\"/><path d=\"M19 16c1-2 4-2 4 0v3\" {G} stroke-width=\"1.5\"/>",
-        ["cangkir"] = $"<path d=\"M6 12h15v6a7 7 0 0 1-7 7h-1a7 7 0 0 1-7-7z\" fill=\"#8fc0f2\" stroke=\"{N}\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M21 14h2a3 3 0 0 1 0 6h-2.5\" {G}/><ellipse cx=\"15\" cy=\"28\" rx=\"12\" ry=\"2\" {G}/><path d=\"M11 4c-1 2 1 3 0 5M16 4c-1 2 1 3 0 5\" {G} stroke-width=\"1.4\"/>",
-        ["kapal"] = $"<path d=\"M4 19h24l-4 7H8z\" fill=\"#0040a0\" stroke=\"{N}\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M16 19V4M16 5l8 9h-8\" {G}/><path d=\"M2 29c3 0 3-2 6-2s3 2 6 2 3-2 6-2 3 2 6 2\" {G} stroke-width=\"1.5\"/>",
-        ["minicoaster"] = $"<path d=\"M3 24c4 0 6-8 10-8s5 6 9 6 5-4 7-4\" {G}/><rect x=\"9\" y=\"12\" width=\"7\" height=\"4.5\" rx=\"2\" fill=\"#ffd23f\" stroke=\"{N}\" stroke-width=\"1.5\"/><circle cx=\"11\" cy=\"17.5\" r=\"1.2\" fill=\"{N}\"/><circle cx=\"14.5\" cy=\"17.5\" r=\"1.2\" fill=\"{N}\"/><path d=\"M4 29h24\" {G}/>",
-        ["balon"] = $"<path d=\"M16 3a9 9 0 0 0-9 9c0 5 5 8 7 10h4c2-2 7-5 7-10a9 9 0 0 0-9-9z\" fill=\"#c58be0\" stroke=\"{N}\" stroke-width=\"2\"/><path d=\"M16 3c-3 3-3 16 0 19M16 3c3 3 3 16 0 19\" {G} stroke-width=\"1.2\"/><path d=\"M14 22l-1 4M18 22l1 4\" {G} stroke-width=\"1.4\"/><rect x=\"12\" y=\"26\" width=\"8\" height=\"4\" rx=\"1\" {G}/>",
-        ["arung"] = $"<ellipse cx=\"16\" cy=\"18\" rx=\"10\" ry=\"4.5\" fill=\"#f1792e\" stroke=\"{N}\" stroke-width=\"2\"/><ellipse cx=\"16\" cy=\"17\" rx=\"5.5\" ry=\"2\" {G} stroke-width=\"1.4\"/><path d=\"M2 26c3 0 3-2 6-2s3 2 6 2 3-2 6-2 3 2 6 2 3-2 4-2\" {G} stroke-width=\"1.5\"/><path d=\"M22 9l4-4\" {G}/>",
-        ["seluncur"] = $"<path d=\"M6 28V6h5M6 12h5M6 18h5\" {G}/><path d=\"M11 6c6 0 4 10 9 14s8 3 9 8\" fill=\"none\" stroke=\"#0040a0\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M18 29c2 0 2-1.5 4-1.5s2 1.5 4 1.5\" {G} stroke-width=\"1.5\"/>",
+        ["bianglala"] = $"<circle cx=\"16\" cy=\"13\" r=\"9\" {G}/><circle cx=\"16\" cy=\"13\" r=\"2\" fill=\"#FFA800\"/><path d=\"M16 4v18M7 13h18M9.6 6.6l12.8 12.8M22.4 6.6 9.6 19.4\" {G} stroke-width=\"1.2\"/><path d=\"M11 29l5-16 5 16M8 29h16\" {G}/>",
+        ["coaster"] = $"<path d=\"M3 26c5 0 5-16 11-16s4 12 8 12 4-9 7-9\" {G}/><rect x=\"10\" y=\"7\" width=\"7\" height=\"4.5\" rx=\"1.5\" fill=\"#6993FF\" transform=\"rotate(-8 13 9)\"/><path d=\"M6 26v4M14 12v18M22 22v8M29 14v16\" {G} stroke-width=\"1.2\"/>",
+        ["ayun"] = $"<path d=\"M16 4l-9 22M16 4l9 22M5 29h22\" {G}/><path d=\"M16 4l7 11\" {G}/><circle cx=\"23.5\" cy=\"16.5\" r=\"3.5\" fill=\"#8950FC\"/>",
+        ["menara"] = $"<path d=\"M13 29V5h6v24M9 29h14M16 2v3\" {G}/><rect x=\"10\" y=\"15\" width=\"12\" height=\"4\" rx=\"1.5\" fill=\"#F64E60\"/><path d=\"M8 20l-2 3M24 20l2 3\" {G} stroke-width=\"1.2\"/>",
+        ["kereta"] = $"<rect x=\"4\" y=\"11\" width=\"11\" height=\"11\" rx=\"2\" {G}/><rect x=\"17\" y=\"13\" width=\"11\" height=\"9\" rx=\"2\" fill=\"#C9F7F5\" stroke=\"{N}\" stroke-width=\"2\"/><path d=\"M7 15h5M15 19h2\" {G}/><circle cx=\"8\" cy=\"25\" r=\"2\" {G}/><circle cx=\"21\" cy=\"25\" r=\"2\" {G}/><path d=\"M2 28h28\" {G}/>",
+        ["komidi"] = $"<path d=\"M4 11l12-7 12 7z\" fill=\"#FFF4DE\" stroke=\"{N}\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M6 11v15M26 11v15M16 11v15M3 27h26\" {G}/><path d=\"M9 18c1-2 4-2 4 0v3\" {G} stroke-width=\"1.5\"/><path d=\"M19 16c1-2 4-2 4 0v3\" {G} stroke-width=\"1.5\"/>",
+        ["cangkir"] = $"<path d=\"M6 12h15v6a7 7 0 0 1-7 7h-1a7 7 0 0 1-7-7z\" fill=\"#E1E9FF\" stroke=\"{N}\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M21 14h2a3 3 0 0 1 0 6h-2.5\" {G}/><ellipse cx=\"15\" cy=\"28\" rx=\"12\" ry=\"2\" {G}/><path d=\"M11 4c-1 2 1 3 0 5M16 4c-1 2 1 3 0 5\" {G} stroke-width=\"1.4\"/>",
+        ["kapal"] = $"<path d=\"M4 19h24l-4 7H8z\" fill=\"#6993FF\" stroke=\"{N}\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M16 19V4M16 5l8 9h-8\" {G}/><path d=\"M2 29c3 0 3-2 6-2s3 2 6 2 3-2 6-2 3 2 6 2\" {G} stroke-width=\"1.5\"/>",
+        ["minicoaster"] = $"<path d=\"M3 24c4 0 6-8 10-8s5 6 9 6 5-4 7-4\" {G}/><rect x=\"9\" y=\"12\" width=\"7\" height=\"4.5\" rx=\"2\" fill=\"#FFA800\" stroke=\"{N}\" stroke-width=\"1.5\"/><circle cx=\"11\" cy=\"17.5\" r=\"1.2\" fill=\"{N}\"/><circle cx=\"14.5\" cy=\"17.5\" r=\"1.2\" fill=\"{N}\"/><path d=\"M4 29h24\" {G}/>",
+        ["balon"] = $"<path d=\"M16 3a9 9 0 0 0-9 9c0 5 5 8 7 10h4c2-2 7-5 7-10a9 9 0 0 0-9-9z\" fill=\"#EEE5FF\" stroke=\"{N}\" stroke-width=\"2\"/><path d=\"M16 3c-3 3-3 16 0 19M16 3c3 3 3 16 0 19\" {G} stroke-width=\"1.2\"/><path d=\"M14 22l-1 4M18 22l1 4\" {G} stroke-width=\"1.4\"/><rect x=\"12\" y=\"26\" width=\"8\" height=\"4\" rx=\"1\" {G}/>",
+        ["arung"] = $"<ellipse cx=\"16\" cy=\"18\" rx=\"10\" ry=\"4.5\" fill=\"#FFA800\" stroke=\"{N}\" stroke-width=\"2\"/><ellipse cx=\"16\" cy=\"17\" rx=\"5.5\" ry=\"2\" {G} stroke-width=\"1.4\"/><path d=\"M2 26c3 0 3-2 6-2s3 2 6 2 3-2 6-2 3 2 6 2 3-2 4-2\" {G} stroke-width=\"1.5\"/><path d=\"M22 9l4-4\" {G}/>",
+        ["seluncur"] = $"<path d=\"M6 28V6h5M6 12h5M6 18h5\" {G}/><path d=\"M11 6c6 0 4 10 9 14s8 3 9 8\" fill=\"none\" stroke=\"#1BC5BD\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M18 29c2 0 2-1.5 4-1.5s2 1.5 4 1.5\" {G} stroke-width=\"1.5\"/>",
     };
     static readonly Dictionary<string, string> PerWahana = new()
     {
@@ -75,6 +101,6 @@ public static class Tema
     public static IHtmlContent IkonWahana(string id, string? kategori = null, int size = 32)
     {
         var k = PerWahana.GetValueOrDefault(id) ?? PerKategori.GetValueOrDefault(kategori ?? "") ?? "bianglala";
-        return new HtmlString($"<svg width=\"{size}\" height=\"{size}\" viewBox=\"0 0 32 32\" aria-hidden=\"true\">{Ikon[k]}</svg>");
+        return new HtmlString($"<svg width=\"{size}\" height=\"{size}\" viewBox=\"0 0 32 32\" aria-hidden=\"true\">{IkonGaris[k]}</svg>");
     }
 }

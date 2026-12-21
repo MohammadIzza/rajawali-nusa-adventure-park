@@ -1,49 +1,243 @@
 ﻿@{
-    var judul = ViewData["Title"] as string;
-    var pantau = User.IsInRole(Peran.Loket) || User.IsInRole(Peran.Manajer) || User.IsInRole(Peran.Admin);
+    var judul = ViewData["Title"] as string ?? "Beranda";
+    var crumb = ViewData["Crumb"] as string ?? judul;
+    var nama = User.FindFirst(System.Security.Claims.ClaimTypes.GivenName)?.Value ?? "";
+    var namaDepan = nama.Split(' ')[0];
+    var peran = User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value ?? "";
+    var pantau = peran is "loket" or "manajer" or "admin";
+    var path = Context.Request.Path.Value ?? "/";
+    bool Aktif(string href) => path == href || path.StartsWith(href + "/");
 }
 <!DOCTYPE html>
-<html lang="id" class="h-full antialiased">
+<html lang="id">
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>@(judul is null ? "RAJAWALI · Nusa Adventure Park" : $"{judul} · RAJAWALI")</title>
+    <title>@judul · RAJAWALI Nusa Adventure Park</title>
     <meta name="description" content="Inspeksi harian, laporan kerusakan, dan status operasional 12 wahana Nusa Adventure Park." />
-    <link rel="icon" href="~/favicon.svg" type="image/svg+xml" />
-    <link rel="preload" href="/assets/fonts/HeyWow-Book.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/assets/fonts/HeyWow-SemiBold.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/assets/fonts/HeyWow-Bold.woff2" as="font" type="font/woff2" crossorigin />
-    @* Urutan sama dengan globals.css tema: preflight (layer), tema, gaya aplikasi, lalu lapisan RAJAWALI. *@
-    <link rel="stylesheet" href="~/css/preflight.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/theme/base.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/theme/elements.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/theme/blocks.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/theme/sections.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/theme/shell.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/app.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/utilities.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/rajawali.css" asp-append-version="true" />
-    <script src="~/js/rajawali.js" asp-append-version="true" defer></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <link href="~/metronic/css/font.css" rel="stylesheet" type="text/css" />
+    <link href="~/metronic/plugins/global/plugins.bundle.css" rel="stylesheet" type="text/css" asp-append-version="true" />
+    <link href="~/metronic/css/style.bundle.css" rel="stylesheet" type="text/css" asp-append-version="true" />
+    <link href="~/css/rajawali.css" rel="stylesheet" type="text/css" asp-append-version="true" />
+    <link rel="shortcut icon" href="~/favicon.svg" type="image/svg+xml" />
 </head>
-<body class="min-h-full flex flex-col"
-      data-pantau="@(pantau ? "true" : "false")"
-      data-toast="@TempData["toast"]" data-toast-jenis="@TempData["toast_jenis"]">
-    <a class="sr-only focus:not-sr-only" href="#app-content">Lewati ke konten</a>
-    <header class="survey-header">
-        <div class="s__logo survey-header__logo">
-            <a href="/" style="text-decoration:none" aria-label="RAJAWALI · Nusa Adventure Park">@Tema.Merek(40)</a>
+<body id="kt_body" style="background-image: url(/metronic/media/bg/bg-10.jpg)"
+      class="page-loading-enabled page-loading quick-panel-right offcanvas-right header-static subheader-enabled aside-enabled aside-static"
+      data-pantau="@(pantau ? "true" : "false")" data-toast="@TempData["toast"]" data-toast-jenis="@TempData["toast_jenis"]">
+
+    <div class="page-loader page-loader-base">
+        <div class="blockui"><span>Mohon tunggu sebentar...</span><span><div class="spinner spinner-primary"></div></span></div>
+    </div>
+
+    <!--begin::Header Mobile-->
+    <div id="kt_header_mobile" class="header-mobile">
+        <a href="/dashboard">@Tema.Logo(true, 32)</a>
+        <div class="d-flex align-items-center">
+            <button class="btn p-0 burger-icon burger-icon-left" id="kt_aside_mobile_toggle" aria-label="Menu samping"><span></span></button>
+            <button class="btn p-0 burger-icon burger-icon-left ml-4" id="kt_header_mobile_toggle" aria-label="Menu atas"><span></span></button>
+            <button class="btn btn-icon btn-hover-transparent-white p-0 ml-3" id="kt_header_mobile_topbar_toggle" aria-label="Profil">
+                @Tema.Ikon("pengguna1", "", "svg-icon-xl")
+            </button>
         </div>
-        <nav aria-label="Navigasi publik">
-            <ul class="site-head__menu">
-                <li class="menu-item"><a href="/dashboard" class="menu-link"><span class="menu-item__text">Masuk sistem ↗</span></a></li>
-            </ul>
-        </nav>
-    </header>
-    <div id="app-content">@RenderBody()</div>
-    <footer class="survey-footer">
-        <span>RAJAWALI · Nusa Adventure Park · Bootcamp 6.0 PTFI MIS · Demonstrasi</span>
-        <span>Data fiktif untuk keperluan uji coba</span>
-    </footer>
-    <div class="notifikasi" role="status" aria-live="polite"></div>
+    </div>
+    <!--end::Header Mobile-->
+
+    <div class="d-flex flex-column flex-root">
+        <div class="d-flex flex-row flex-column-fluid page">
+            <div class="d-flex flex-column flex-row-fluid wrapper" id="kt_wrapper">
+
+                <!--begin::Header-->
+                <div id="kt_header" class="header">
+                    <div class="container-fluid d-flex align-items-stretch justify-content-between">
+                        <div class="d-flex align-items-stretch mr-3">
+                            <div class="header-logo">
+                                <a href="/dashboard">@Tema.Logo(true, 40)</a>
+                            </div>
+                            <div class="header-menu-wrapper header-menu-wrapper-left" id="kt_header_menu_wrapper">
+                                <div id="kt_header_menu" class="header-menu header-menu-left header-menu-mobile header-menu-layout-default header-menu-root-arrow">
+                                    <ul class="menu-nav">
+                                        <li class="menu-item menu-item-rel @(Aktif("/wahana") ? "menu-item-active" : "")" aria-haspopup="true">
+                                            <a href="/wahana" class="menu-link"><span class="menu-text">Papan Status</span></a>
+                                        </li>
+                                        @if (peran is "manajer" or "bia" or "admin")
+                                        {
+                                            <li class="menu-item menu-item-rel @(Aktif("/pemantauan") ? "menu-item-active" : "")" aria-haspopup="true">
+                                                <a href="/pemantauan" class="menu-link"><span class="menu-text">Pemantauan</span></a>
+                                            </li>
+                                        }
+                                        @if (peran == "admin")
+                                        {
+                                            <li class="menu-item menu-item-submenu menu-item-rel @(Aktif("/admin/pengguna") ? "menu-item-active" : "")" data-menu-toggle="click" aria-haspopup="true">
+                                                <a href="javascript:;" class="menu-link menu-toggle"><span class="menu-text">Data Induk</span><i class="menu-arrow"></i></a>
+                                                <div class="menu-submenu menu-submenu-classic menu-submenu-left">
+                                                    <ul class="menu-subnav">
+                                                        <li class="menu-item" aria-haspopup="true"><a href="/admin/pengguna" class="menu-link"><span class="menu-text">Akun &amp; Hak Akses</span></a></li>
+                                                        <li class="menu-item" aria-haspopup="true"><a href="/wahana" class="menu-link"><span class="menu-text">Wahana</span></a></li>
+                                                    </ul>
+                                                </div>
+                                            </li>
+                                        }
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="topbar">
+                            @if (pantau)
+                            {
+                                <div class="dropdown">
+                                    <div class="topbar-item" data-toggle="dropdown" data-offset="10px,0px" title="Notifikasi wahana">
+                                        <div class="btn btn-icon btn-hover-transparent-white btn-dropdown btn-lg mr-1 pulse pulse-warning" id="raja_lonceng">
+                                            @Tema.Ikon("lonceng", "svg-icon-white", "svg-icon-xl")
+                                            <span class="pulse-ring" data-cincin hidden></span>
+                                        </div>
+                                    </div>
+                                    <div class="dropdown-menu p-0 m-0 dropdown-menu-right dropdown-menu-anim-up dropdown-menu-lg">
+                                        <div class="d-flex flex-column pt-10 pb-6 bgi-size-cover bgi-no-repeat rounded-top" style="background-image: url(/metronic/media/misc/bg-1.jpg)">
+                                            <h4 class="d-flex flex-center rounded-top"><span class="text-white">Notifikasi Wahana</span>
+                                                <span class="btn btn-text btn-success btn-sm font-weight-bold btn-font-md ml-2" data-lencana-baru>0 baru</span></h4>
+                                        </div>
+                                        <div class="navi navi-hover scroll my-4" style="max-height:320px;overflow:auto" data-daftar-notif>
+                                            <div class="text-center text-muted py-5">Memuat…</div>
+                                        </div>
+                                        <div class="text-center pb-5"><a href="/notifikasi" class="btn btn-light-primary btn-sm font-weight-bold">Lihat semua</a></div>
+                                    </div>
+                                </div>
+                            }
+                            <div class="dropdown">
+                                <div class="topbar-item">
+                                    <div class="btn btn-icon btn-hover-transparent-white d-flex align-items-center btn-lg px-md-2 w-md-auto" id="kt_quick_user_toggle" title="Profil Saya">
+                                        <span class="text-white opacity-90 font-weight-bolder font-size-base d-none d-md-inline mr-4">Hi, @namaDepan</span>
+                                        <span class="symbol symbol-35">
+                                            <span class="symbol-label text-white font-size-h5 font-weight-bold bg-white-o-30">@(namaDepan.Length > 0 ? namaDepan[..1].ToUpperInvariant() : "?")</span>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!--end::Header-->
+
+                <div class="content d-flex flex-column flex-column-fluid" id="kt_content">
+                    <!--begin::Subheader-->
+                    <div class="subheader py-2 py-lg-12 subheader-transparent" id="kt_subheader">
+                        <div class="container-fluid d-flex align-items-center justify-content-between flex-wrap flex-sm-nowrap">
+                            <div class="d-flex align-items-center flex-wrap mr-1">
+                                <div class="d-flex flex-column">
+                                    <h2 class="text-white font-weight-bold my-2 mr-5">@judul</h2>
+                                    <div class="d-flex align-items-center font-weight-bold my-2">
+                                        <a href="/dashboard" class="opacity-75 hover-opacity-100" aria-label="Beranda"><i class="flaticon2-shelter text-white icon-1x"></i></a>
+                                        <span class="label label-dot label-sm bg-white opacity-75 mx-3"></span>
+                                        <span class="text-white opacity-75">@crumb</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="d-flex align-items-center flex-wrap">
+                                <span class="btn btn-transparent-white font-weight-bold py-3 px-6 mr-2" style="cursor:default">
+                                    @Waktu.HariPanjang(Waktu.HariIni)
+                                </span>
+                                @RenderSection("Toolbar", required: false)
+                            </div>
+                        </div>
+                    </div>
+                    <!--end::Subheader-->
+
+                    <div class="d-flex flex-column-fluid">
+                        <div class="container-fluid">
+                            <div class="d-lg-flex flex-row-fluid">
+                                @await Component.InvokeAsync("Sidebar")
+                                <div class="content-wrapper flex-row-fluid">
+                                    <div class="alert alert-custom alert-white alert-shadow fade show gutter-b py-3 px-5" role="note">
+                                        <div class="alert-icon">@Tema.Ikon("peringatan", "svg-icon-warning", "svg-icon-xl")</div>
+                                        <div class="alert-text font-size-sm text-dark-50">Lingkungan demonstrasi RAJAWALI — data wahana, petugas, dan kejadian bersifat fiktif.</div>
+                                    </div>
+                                    @RenderBody()
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!--begin::Footer-->
+                <div class="footer bg-white py-4 d-flex flex-lg-column" id="kt_footer">
+                    <div class="container-fluid d-flex flex-column flex-md-row align-items-center justify-content-between">
+                        <div class="text-dark order-2 order-md-1">
+                            <span class="text-muted font-weight-bold mr-2">2026 ©</span>
+                            <span class="text-dark-75">RAJAWALI · Nusa Adventure Park</span> -
+                            <span class="text-dark-75">Bootcamp 6.0 PTFI MIS</span>
+                        </div>
+                        <div class="nav nav-dark order-1 order-md-2">
+                            <a href="/dashboard" class="nav-link pr-3 pl-0">Beranda</a>
+                            <a href="/wahana" class="nav-link px-3">Papan Status</a>
+                            <a href="/laporan" class="nav-link pl-3 pr-0">Laporan</a>
+                        </div>
+                    </div>
+                </div>
+                <!--end::Footer-->
+            </div>
+        </div>
+    </div>
+
+    <!--begin::Quick User-->
+    <div id="kt_quick_user" class="offcanvas offcanvas-right p-10">
+        <div class="offcanvas-header d-flex align-items-center justify-content-between pb-5">
+            <h3 class="font-weight-bold m-0">Profil Saya</h3>
+            <a href="#" class="btn btn-xs btn-icon btn-light btn-hover-primary" id="kt_quick_user_close"><i class="ki ki-close icon-xs text-muted"></i></a>
+        </div>
+        <div class="offcanvas-content pr-5 mr-n5">
+            <div class="d-flex align-items-center mt-5">
+                <div class="symbol symbol-100 mr-5">
+                    <div class="symbol-label bg-light-primary"><span class="font-size-h1 font-weight-bolder text-primary">@(namaDepan.Length > 0 ? namaDepan[..1].ToUpperInvariant() : "?")</span></div>
+                    <i class="symbol-badge bg-success"></i>
+                </div>
+                <div class="d-flex flex-column">
+                    <span class="font-weight-bold font-size-h5 text-dark-75">@nama</span>
+                    <div class="text-muted mt-1">Sebagai @Peran.Label(peran)</div>
+                    <div class="navi mt-2">
+                        <span class="navi-item"><span class="navi-link p-0 pb-2">
+                            <span class="navi-icon mr-1">@Tema.Ikon("surat", "svg-icon-primary", "svg-icon-lg")</span>
+                            <span class="navi-text text-muted">ID @User.Identity?.Name</span>
+                        </span></span>
+                        <form method="post" action="/keluar" class="d-inline">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-sm btn-light-primary font-weight-bolder py-2 px-5">Sign Out</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            <div class="separator separator-dashed mt-8 mb-5"></div>
+            <div class="navi navi-spacer-x-0 p-0">
+                @{
+                    (string Href, string Ikon, string Warna, string Judul, string Sub, string[] Untuk)[] pintas =
+                    [
+                        ("/inspeksi", "checklist", "success", "Inspeksi Harian", "Checklist 5 item", ["operator", "manajer", "bia", "admin"]),
+                        ("/laporan", "alat", "warning", "Laporan Kerusakan", "Dilaporkan → Selesai", ["operator", "teknisi", "manajer", "bia", "admin"]),
+                        ("/wahana", "papan", "primary", "Papan Status", "12 wahana", ["operator", "teknisi", "manajer", "loket", "bia", "admin"]),
+                        ("/rekomendasi", "rute", "info", "Wahana Alternatif", "Untuk pengunjung", ["loket", "manajer", "admin"]),
+                        ("/pemantauan", "grafik", "danger", "Pemantauan", "Kepatuhan & downtime", ["manajer", "bia", "admin"]),
+                    ];
+                }
+                @foreach (var p in pintas.Where(p => p.Untuk.Contains(peran)))
+                {
+                    <a href="@p.Href" class="navi-item">
+                        <div class="navi-link">
+                            <div class="symbol symbol-40 bg-light mr-3"><div class="symbol-label">@Tema.Ikon(p.Ikon, $"svg-icon-{p.Warna}", "svg-icon-md")</div></div>
+                            <div class="navi-text"><div class="font-weight-bold">@p.Judul</div><div class="text-muted">@p.Sub</div></div>
+                        </div>
+                    </a>
+                }
+            </div>
+        </div>
+    </div>
+    <!--end::Quick User-->
+
+    <div id="kt_scrolltop" class="scrolltop">@Tema.Ikon("rute", "", "")</div>
+
+    <script>var KTAppSettings = { "breakpoints": { "sm": 576, "md": 768, "lg": 992, "xl": 1200, "xxl": 1200 }, "colors": { "theme": { "base": { "white": "#ffffff", "primary": "#6993FF", "secondary": "#E5EAEE", "success": "#1BC5BD", "info": "#8950FC", "warning": "#FFA800", "danger": "#F64E60", "light": "#F3F6F9", "dark": "#212121" }, "light": { "white": "#ffffff", "primary": "#E1E9FF", "secondary": "#ECF0F3", "success": "#C9F7F5", "info": "#EEE5FF", "warning": "#FFF4DE", "danger": "#FFE2E5", "light": "#F3F6F9", "dark": "#D6D6E0" }, "inverse": { "white": "#ffffff", "primary": "#ffffff", "secondary": "#212121", "success": "#ffffff", "info": "#ffffff", "warning": "#ffffff", "danger": "#ffffff", "light": "#464E5F", "dark": "#ffffff" } }, "gray": { "gray-100": "#F3F6F9", "gray-200": "#ECF0F3", "gray-300": "#E5EAEE", "gray-400": "#D6D6E0", "gray-500": "#B5B5C3", "gray-600": "#80808F", "gray-700": "#464E5F", "gray-800": "#1B283F", "gray-900": "#212121" } }, "font-family": "Poppins" };</script>
+    <script src="~/metronic/plugins/global/plugins.bundle.js" asp-append-version="true"></script>
+    <script src="~/metronic/js/scripts.bundle.js" asp-append-version="true"></script>
+    <script src="~/js/rajawali.js" asp-append-version="true"></script>
+    @RenderSection("Scripts", required: false)
 </body>
 </html>
