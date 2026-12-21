@@ -1,0 +1,32 @@
+@model KepalaHalaman
+@* PageIntro + SummaryCard tema: kartu gelap berjudul disusul kartu-kartu ringkasan yang miring bertumpuk. *@
+@{
+    var nada = new Dictionary<string, string>
+    {
+        ["kuning"] = "var(--color-brand-2)", ["biru"] = "var(--color-brand-5)", ["tosca"] = "var(--color-brand-4)",
+        ["hijau"] = "var(--color-brand-4)", ["oranye"] = "var(--color-brand-1)", ["merah"] = "var(--color-raja-merah)",
+        ["ungu"] = "var(--color-brand-7)", ["biru-tua"] = "var(--color-brand-3)",
+    };
+}
+<header class="page-intro">
+    <div class="summary">
+        <div class="summary__card summary__card--intro" style="background-color:var(--color-black)">
+            <h1 class="page-intro__title">@Model.Judul</h1>
+            @if (Model.Pengantar is not null)
+            {
+                <p class="page-intro__text">@Model.Pengantar</p>
+            }
+        </div>
+        @foreach (var k in Model.Kartu)
+        {
+            <div class="summary__card" data-tone="@k.Nada" style="background-color:@nada.GetValueOrDefault(k.Nada, nada["kuning"])">
+                <span class="summary__label">@k.Label</span>
+                <span class="summary__value">@k.Nilai</span>
+                @if (k.Catatan is not null)
+                {
+                    <span class="summary__note">@k.Catatan</span>
+                }
+            </div>
+        }
+    </div>
+</header>

@@ -1,0 +1,49 @@
+﻿@{
+    var judul = ViewData["Title"] as string;
+    var pantau = User.IsInRole(Peran.Loket) || User.IsInRole(Peran.Manajer) || User.IsInRole(Peran.Admin);
+}
+<!DOCTYPE html>
+<html lang="id" class="h-full antialiased">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@(judul is null ? "RAJAWALI · Nusa Adventure Park" : $"{judul} · RAJAWALI")</title>
+    <meta name="description" content="Inspeksi harian, laporan kerusakan, dan status operasional 12 wahana Nusa Adventure Park." />
+    <link rel="icon" href="~/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/assets/fonts/HeyWow-Book.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/assets/fonts/HeyWow-SemiBold.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/assets/fonts/HeyWow-Bold.woff2" as="font" type="font/woff2" crossorigin />
+    @* Urutan sama dengan globals.css tema: preflight (layer), tema, gaya aplikasi, lalu lapisan RAJAWALI. *@
+    <link rel="stylesheet" href="~/css/preflight.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/theme/base.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/theme/elements.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/theme/blocks.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/theme/sections.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/theme/shell.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/app.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/utilities.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/rajawali.css" asp-append-version="true" />
+    <script src="~/js/rajawali.js" asp-append-version="true" defer></script>
+</head>
+<body class="min-h-full flex flex-col"
+      data-pantau="@(pantau ? "true" : "false")"
+      data-toast="@TempData["toast"]" data-toast-jenis="@TempData["toast_jenis"]">
+    <a class="sr-only focus:not-sr-only" href="#app-content">Lewati ke konten</a>
+    <header class="survey-header">
+        <div class="s__logo survey-header__logo">
+            <a href="/" style="text-decoration:none" aria-label="RAJAWALI · Nusa Adventure Park">@Tema.Merek(40)</a>
+        </div>
+        <nav aria-label="Navigasi publik">
+            <ul class="site-head__menu">
+                <li class="menu-item"><a href="/dashboard" class="menu-link"><span class="menu-item__text">Masuk sistem ↗</span></a></li>
+            </ul>
+        </nav>
+    </header>
+    <div id="app-content">@RenderBody()</div>
+    <footer class="survey-footer">
+        <span>RAJAWALI · Nusa Adventure Park · Bootcamp 6.0 PTFI MIS · Demonstrasi</span>
+        <span>Data fiktif untuk keperluan uji coba</span>
+    </footer>
+    <div class="notifikasi" role="status" aria-live="polite"></div>
+</body>
+</html>
