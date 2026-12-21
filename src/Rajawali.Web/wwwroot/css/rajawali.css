@@ -35,7 +35,17 @@
 /* ══ Halaman masuk ═════════════════════════════════════════════════════════════════════════════
    Satu kartu putih di tengah, di atas gradasi yang sama dengan header aplikasi (bg-10.jpg). */
 .raja-masuk {background-color: #EEF0F8; background-repeat: no-repeat; background-position: center top; background-size: 100% 50vh}
-@media (max-width: 991.98px) {.raja-masuk {background-size: auto 45vh}}
+/* Layar sempit: gambar latar hanya terpotong bagian tengahnya yang warnanya rata, jadi transisi
+   biru → hijau tosca hilang. Di sini gradasinya dilukis CSS secara diagonal di atas pola jaringan. */
+@media (max-width: 991.98px) {
+  .raja-masuk {background-image: none !important}
+  .raja-masuk::before {
+    content: ""; position: fixed; inset: 0 0 auto 0; height: 50vh; height: 50dvh; z-index: -1;
+    background:
+      linear-gradient(155deg, rgba(0, 71, 214, .92) 0%, rgba(0, 128, 196, .78) 45%, rgba(20, 176, 140, .88) 100%),
+      url(/metronic/media/bg/bg-10.jpg) center / cover no-repeat;
+  }
+}
 .raja-masuk__kartu {width: 100%; max-width: 440px; border-radius: 1rem}
 /* Halaman masuk tidak bisa digulir: tinggi pas satu layar (dvh mengikuti bilah alamat ponsel). */
 html:has(.raja-masuk), .raja-masuk {height: 100%; overflow: hidden; overscroll-behavior: none}
