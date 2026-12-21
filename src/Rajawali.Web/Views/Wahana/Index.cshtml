@@ -1,34 +1,33 @@
 @model List<WahanaPapan>
 @{
-    ViewData["Title"] = "Status wahana";
+    ViewData["Title"] = "Status Wahana";
+    ViewData["Crumb"] = "Papan Status 12 Wahana";
     var kat = ViewBag.Kategori as string;
     string[] kategori = ["Ekstrem", "Keluarga", "Anak", "Air"];
 }
 <partial name="_Kepala" model="(KepalaHalaman)ViewBag.Kepala" />
 
-<section class="app-panel app-panel--plain" data-segarkan>
-    <header class="app-panel__intro">
-        <div>
-            <p class="eyebrow">FR-03 · Papan status wahana</p>
-            <h2>@(kat is null ? "Seluruh wahana" : $"Kategori {kat}")</h2>
+<div class="card card-custom gutter-b" data-segarkan>
+    <div class="card-header flex-wrap border-0 pt-6 pb-0">
+        <div class="card-title"><h3 class="card-label">Papan Status Wahana <span class="d-block text-muted pt-2 font-size-sm">FR-03 · diperbarui otomatis dari inspeksi & laporan</span></h3></div>
+        <div class="card-toolbar">
+            <ul class="nav nav-pills nav-pills-sm nav-dark-75">
+                <li class="nav-item"><a class="nav-link py-2 px-4 font-weight-bolder @(kat is null ? "active" : "")" href="/wahana">Semua</a></li>
+                @foreach (var k in kategori)
+                {
+                    <li class="nav-item"><a class="nav-link py-2 px-4 font-weight-bolder @(kat == k ? "active" : "")" href="/wahana?kategori=@k">@k</a></li>
+                }
+            </ul>
         </div>
-        <nav class="filter-pil" aria-label="Saring kategori">
-            <a href="/wahana" aria-current="@(kat is null ? "true" : "false")">Semua</a>
-            @foreach (var k in kategori)
-            {
-                <a href="/wahana?kategori=@k" aria-current="@(kat == k ? "true" : "false")">@k</a>
-            }
-        </nav>
-    </header>
-    <div class="papan">
-        @foreach (var p in Model)
-        {
-            <partial name="_KartuWahana" model="p" />
-        }
     </div>
-    <div class="legenda">
-        <span><i style="background:var(--color-brand-4)"></i>Buka — lolos inspeksi, tidak ada laporan terbuka</span>
-        <span><i style="background:var(--color-brand-2)"></i>Tutup sementara — inspeksi Tidak Layak / laporan menunggu teknisi</span>
-        <span><i style="background:var(--color-brand-1)"></i>Dalam perbaikan — teknisi sedang menangani</span>
+    <div class="card-body">
+        <div class="row">
+            @foreach (var p in Model) { <partial name="_KartuWahana" model="p" /> }
+        </div>
+        <div class="d-flex flex-wrap mt-2">
+            <span class="mr-6 mb-2">@Tema.Pil("Buka", kecil: true) <span class="text-muted font-size-sm ml-1">lolos inspeksi, tidak ada laporan terbuka</span></span>
+            <span class="mr-6 mb-2">@Tema.Pil("Tutup Sementara", kecil: true) <span class="text-muted font-size-sm ml-1">Tidak Layak / laporan menunggu teknisi</span></span>
+            <span class="mb-2">@Tema.Pil("Dalam Perbaikan", kecil: true) <span class="text-muted font-size-sm ml-1">teknisi sedang menangani</span></span>
+        </div>
     </div>
-</section>
+</div>

@@ -1,79 +1,102 @@
 @model WahanaDetailVm
 @{
     var w = Model.P.W;
-    ViewData["Title"] = w.Nama;
-    var kepala = new KepalaHalaman(w.Nama, w.Deskripsi,
-    [
-        new("Status", w.StatusOperasional, w.StatusOperasional == StatusWahana.Buka ? "siap dinaiki" : $"sejak {Waktu.Relatif(w.StatusSejak)}",
-            w.StatusOperasional == StatusWahana.Buka ? "hijau" : w.StatusOperasional == StatusWahana.TutupSementara ? "kuning" : "oranye"),
-        new("Inspeksi hari ini", Model.P.InspeksiHariIni ?? "Belum", Model.P.InspeksiJam is null ? "menunggu operator" : $"selesai {Waktu.Jam(Model.P.InspeksiJam)}", "biru"),
-        new("Kerusakan 30 hari", Model.P.Kerusakan30H.ToString(), $"{Model.P.LaporanTerbuka} masih terbuka", "ungu"),
-    ]);
+    ViewData["Title"] = "Status Wahana";
+    ViewData["Crumb"] = w.Nama;
+    var warna = Tema.Warna(w.StatusOperasional);
 }
-<partial name="_Kepala" model="kepala" />
-
-<section class="app-panel app-panel--plain">
-    <dl class="rincian">
-        <div><dt>ID wahana</dt><dd>@w.Id</dd></div>
-        <div><dt>Kategori</dt><dd>@w.Kategori</dd></div>
-        <div><dt>Kapasitas per putaran</dt><dd>@w.KapasitasPerPutaran orang</dd></div>
-        <div><dt>Tinggi minimal</dt><dd>@(w.TinggiMinimalCm > 0 ? $"{w.TinggiMinimalCm} cm" : "Tanpa syarat")</dd></div>
-        <div><dt>Status operasional</dt><dd>@Tema.Pil(w.StatusOperasional, kecil: true)</dd></div>
-    </dl>
-    @if (Model.BolehLapor)
-    {
-        <div style="margin-top:1.4rem"><a class="tautan-aksi" href="/laporan/baru?wahana=@w.Id">+ Laporkan kerusakan</a></div>
-    }
-</section>
+<div class="card card-custom gutter-b">
+    <div class="card-body">
+        <div class="d-flex">
+            <div class="flex-shrink-0 mr-7">
+                <div class="symbol symbol-50 symbol-lg-120 symbol-light-@warna"><span class="symbol-label">@Tema.IkonWahana(w.Id, w.Kategori, 72)</span></div>
+            </div>
+            <div class="flex-grow-1">
+                <div class="d-flex align-items-center justify-content-between flex-wrap mt-2">
+                    <div class="mr-3">
+                        <span class="d-flex align-items-center text-dark font-size-h5 font-weight-bold mr-3">@w.Nama <span class="ml-3">@Tema.Pil(w.StatusOperasional)</span></span>
+                        <div class="d-flex flex-wrap my-2">
+                            <span class="text-muted font-weight-bold mr-lg-8 mr-5 mb-lg-0 mb-2">@Tema.Ikon("papan", "svg-icon-gray-500", "svg-icon-md") @w.Id · @w.Kategori</span>
+                            <span class="text-muted font-weight-bold mr-lg-8 mr-5 mb-lg-0 mb-2">@Tema.Ikon("jam", "svg-icon-gray-500", "svg-icon-md") @(w.StatusOperasional == StatusWahana.Buka ? "Beroperasi normal" : $"sejak {Waktu.TanggalJam(w.StatusSejak)}")</span>
+                        </div>
+                    </div>
+                    @if (Model.BolehLapor)
+                    {
+                        <div class="my-lg-0 my-1"><a href="/laporan/baru?wahana=@w.Id" class="btn btn-sm btn-light-danger font-weight-bolder">Laporkan Kerusakan</a></div>
+                    }
+                </div>
+                <div class="font-weight-bold text-dark-50 py-2">@w.Deskripsi</div>
+            </div>
+        </div>
+        <div class="separator separator-solid my-7"></div>
+        <div class="d-flex align-items-center flex-wrap">
+            @{
+                (string Ikon, string Warna, string Label, string Nilai)[] stat =
+                [
+                    ("pengguna", "primary", "Kapasitas / putaran", $"{w.KapasitasPerPutaran} orang"),
+                    ("peringatan", "warning", "Tinggi minimal", w.TinggiMinimalCm > 0 ? $"{w.TinggiMinimalCm} cm" : "Tanpa syarat"),
+                    ("checklist", Model.P.InspeksiHariIni is null ? "warning" : Tema.Warna(Model.P.InspeksiHariIni), "Inspeksi hari ini", Model.P.InspeksiHariIni ?? "Belum"),
+                    ("alat", "info", "Kerusakan 30 hari", $"{Model.P.Kerusakan30H} laporan ({Model.P.LaporanTerbuka} terbuka)"),
+                ];
+            }
+            @foreach (var s in stat)
+            {
+                <div class="d-flex align-items-center flex-lg-fill mr-5 my-1">
+                    <span class="mr-4"><span class="symbol symbol-45 symbol-light-@s.Warna"><span class="symbol-label">@Tema.Ikon(s.Ikon, $"svg-icon-{s.Warna}", "svg-icon-xl")</span></span></span>
+                    <div class="d-flex flex-column text-dark-75"><span class="font-weight-bolder font-size-sm">@s.Label</span><span class="font-weight-bolder font-size-h5">@s.Nilai</span></div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
 
 @if (Model.Alternatif.Count > 0)
 {
-    <section class="app-panel">
-        <header class="app-panel__intro">
-            <div>
-                <p class="eyebrow">FR-05 · Wahana alternatif</p>
-                <h2>Tawarkan ini kepada pengunjung</h2>
-                <p class="app-panel__text">Wahana yang masih Buka; kategori yang sama didahulukan.</p>
-            </div>
-            <a class="tautan-aksi" href="/rekomendasi?asal=@w.Id">Cocokkan dengan tinggi pengunjung →</a>
-        </header>
-        <div class="papan">
+    <div class="card card-custom gutter-b">
+        <div class="card-header border-0 pt-5">
+            <h3 class="card-title align-items-start flex-column"><span class="card-label font-weight-bolder text-dark">Wahana Alternatif</span>
+                <span class="text-muted mt-3 font-weight-bold font-size-sm">FR-05 · masih Buka, kategori sama didahulukan</span></h3>
+            <div class="card-toolbar"><a class="btn btn-primary btn-sm font-weight-bolder" href="/rekomendasi?asal=@w.Id">Cocokkan Tinggi Pengunjung</a></div>
+        </div>
+        <div class="card-body pt-2"><div class="row">
             @foreach (var a in Model.Alternatif)
             {
-                <a class="papan__kartu" href="/wahana/@a.Wahana.Id" data-status="Buka">
-                    <div class="papan__kepala">
-                        <span class="papan__ikon">@Tema.IkonWahana(a.Wahana.Id, a.Wahana.Kategori)</span>
-                        <span><span class="papan__id">@a.Wahana.Id · @a.Wahana.Kategori@(a.KategoriSama ? " · kategori sama" : "")</span><span class="papan__nama" style="display:block">@a.Wahana.Nama</span></span>
-                    </div>
-                    <div class="papan__meta"><span>Tinggi min. <b>@(a.Wahana.TinggiMinimalCm > 0 ? $"{a.Wahana.TinggiMinimalCm} cm" : "bebas")</b></span></div>
-                </a>
+                <div class="col-lg-3 col-md-6">
+                    <a href="/wahana/@a.Wahana.Id" class="d-flex align-items-center bg-light-success rounded p-5 mb-5 text-decoration-none">
+                        <span class="symbol symbol-45 symbol-white mr-4 flex-shrink-0"><span class="symbol-label">@Tema.IkonWahana(a.Wahana.Id, a.Wahana.Kategori, 28)</span></span>
+                        <span class="d-flex flex-column"><span class="font-weight-bolder text-dark-75">@a.Wahana.Nama</span>
+                            <span class="text-muted font-weight-bold font-size-sm">@a.Wahana.Kategori@(a.KategoriSama ? " · sama" : "") · min. @(a.Wahana.TinggiMinimalCm > 0 ? $"{a.Wahana.TinggiMinimalCm} cm" : "bebas")</span></span>
+                    </a>
+                </div>
             }
-        </div>
-    </section>
+        </div></div>
+    </div>
 }
 
-<section class="app-panel">
-    <header class="app-panel__intro"><div><p class="eyebrow">Riwayat</p><h2>Laporan kerusakan terakhir</h2></div></header>
-    <partial name="_TabelLaporan" model="Model.Laporan" />
-</section>
+<div class="card card-custom gutter-b">
+    <div class="card-header border-0 pt-5"><h3 class="card-title"><span class="card-label font-weight-bolder text-dark">Riwayat Laporan Kerusakan</span></h3></div>
+    <div class="card-body pt-0 pb-3"><partial name="_TabelLaporan" model="Model.Laporan" /></div>
+</div>
 
-<section class="app-panel">
-    <header class="app-panel__intro"><div><p class="eyebrow">Riwayat</p><h2>10 inspeksi terakhir</h2></div></header>
-    <div class="tabel-gulir">
-        <table class="tabel-raja">
-            <thead><tr><th>ID</th><th>Tanggal</th><th>Operator</th><th>Hasil</th><th>Selesai</th></tr></thead>
-            <tbody>
-                @foreach (var i in Model.Inspeksi)
-                {
-                    <tr>
-                        <td><a href="/inspeksi/@i.Id">@i.Id</a></td>
-                        <td>@Waktu.Tanggal(i.Tanggal)</td>
-                        <td>@i.Operator.Nama</td>
-                        <td>@Tema.Pil(i.Hasil, kecil: true)</td>
-                        <td class="angka">@Waktu.Jam(i.JamSelesai)@(i.TepatWaktu ? "" : " · terlambat")</td>
-                    </tr>
-                }
-            </tbody>
-        </table>
+<div class="card card-custom gutter-b">
+    <div class="card-header border-0 pt-5"><h3 class="card-title"><span class="card-label font-weight-bolder text-dark">10 Inspeksi Terakhir</span></h3></div>
+    <div class="card-body pt-0 pb-3">
+        <div class="table-responsive">
+            <table class="table table-head-custom table-head-bg table-vertical-center table-hover">
+                <thead><tr class="text-uppercase"><th class="pl-7">ID</th><th>Tanggal</th><th>Operator</th><th>Hasil</th><th class="text-right pr-7">Selesai</th></tr></thead>
+                <tbody>
+                    @foreach (var i in Model.Inspeksi)
+                    {
+                        <tr>
+                            <td class="pl-7 py-4"><a href="/inspeksi/@i.Id" class="text-dark-75 font-weight-bolder text-hover-primary">@i.Id</a></td>
+                            <td class="font-weight-bold">@Waktu.Tanggal(i.Tanggal)</td>
+                            <td class="font-weight-bold">@i.Operator.Nama</td>
+                            <td>@Tema.Pil(i.Hasil, kecil: true)</td>
+                            <td class="text-right pr-7 font-weight-bolder">@Waktu.Jam(i.JamSelesai) @if (!i.TepatWaktu) { <span class="label label-inline label-light-warning font-weight-bold ml-1">terlambat</span> }</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
     </div>
-</section>
+</div>
