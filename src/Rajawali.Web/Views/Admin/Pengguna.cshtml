@@ -1,0 +1,73 @@
+@model PenggunaVm
+@{
+    ViewData["Title"] = "Akun & hak akses";
+}
+<partial name="_Kepala" model="Model.Kepala" />
+
+@if (Model.Galat is not null)
+{
+    <p role="alert" class="galat-form">@Model.Galat</p>
+}
+
+<section class="app-panel app-panel--plain">
+    <div class="s-faq"><div class="s__questions">
+        <details class="sb-question" style="list-style:none">
+            <summary class="sb__question" style="cursor:pointer"><span class="a-bullet-point a-bullet-point--outline a-bullet-point--blue" aria-hidden="true"></span>Tambah pengguna</summary>
+            <div class="sb__answer" style="padding-top:1rem">
+                <form method="post" action="/admin/pengguna" class="form" style="display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));align-items:end">
+                    @Html.AntiForgeryToken()
+                    <div class="form__row"><label class="t-t-sm" for="n_id">ID</label><input id="n_id" name="id" class="form__control" placeholder="mis. OP13" required maxlength="12" style="text-transform:uppercase" /></div>
+                    <div class="form__row"><label class="t-t-sm" for="n_nama">Nama</label><input id="n_nama" name="nama" class="form__control" required /></div>
+                    <div class="form__row"><label class="t-t-sm" for="n_peran">Peran</label>
+                        <select id="n_peran" name="peran" class="form__control" data-peran required>
+                            @foreach (var p in Peran.Semua) { <option value="@p">@Peran.Label(p)</option> }
+                        </select></div>
+                    <div class="form__row" data-hanya-operator><label class="t-t-sm" for="n_w">Wahana tanggungan</label>
+                        <select id="n_w" name="wahanaId" class="form__control"><option value="">—</option>
+                            @foreach (var w in Model.Wahana) { <option value="@w.Id">@w.Id · @w.Nama</option> }
+                        </select></div>
+                    <div class="form__row"><label class="t-t-sm" for="n_s">Kata sandi awal</label><input id="n_s" name="sandi" type="password" class="form__control" minlength="8" required autocomplete="new-password" /></div>
+                    <div class="form__action" style="margin:0">@Tema.Tombol("Buat akun", proses: "Membuat…", ukuran: "sm")</div>
+                </form>
+            </div>
+        </details>
+    </div></div>
+</section>
+
+<section class="app-panel">
+    <header class="app-panel__intro"><div><p class="eyebrow">Daftar akun</p><h2>@Model.Data.Count pengguna</h2></div></header>
+    <div class="tabel-gulir">
+        <table class="tabel-raja">
+            <thead><tr><th>Pengguna</th><th>Peran</th><th>Wahana</th><th>Status</th><th>Ubah</th></tr></thead>
+            <tbody>
+                @foreach (var u in Model.Data)
+                {
+                    <tr>
+                        <td><b>@u.Nama</b><br /><span class="redup" style="font-size:.78rem">@u.Id</span></td>
+                        <td>@Peran.Label(u.Peran)</td>
+                        <td>@(u.Wahana?.Nama ?? "—")</td>
+                        <td>@Tema.Pil(u.Aktif ? "Buka" : "Gagal", kecil: true, teks: u.Aktif ? "Aktif" : "Nonaktif")</td>
+                        <td>
+                            <details>
+                                <summary class="tautan-aksi" style="font-size:.75rem;padding:.3rem .7rem;list-style:none">Ubah</summary>
+                                <form method="post" action="/admin/pengguna/@u.Id" class="form" style="display:grid;gap:.6rem;margin-top:.6rem;min-width:15rem">
+                                    @Html.AntiForgeryToken()
+                                    <select name="peran" class="form__control" data-peran aria-label="Peran">
+                                        @foreach (var p in Peran.Semua) { <option value="@p" selected="@(p == u.Peran)">@Peran.Label(p)</option> }
+                                    </select>
+                                    <select name="wahanaId" class="form__control" data-hanya-operator aria-label="Wahana tanggungan">
+                                        <option value="">—</option>
+                                        @foreach (var w in Model.Wahana) { <option value="@w.Id" selected="@(w.Id == u.WahanaId)">@w.Id · @w.Nama</option> }
+                                    </select>
+                                    <input name="sandi" type="password" class="form__control" placeholder="Sandi baru (opsional)" minlength="8" autocomplete="new-password" aria-label="Sandi baru" />
+                                    <label style="display:flex;gap:.5rem;align-items:center;font-size:.85rem"><input type="checkbox" name="aktif" value="true" checked="@u.Aktif" /> Akun aktif</label>
+                                    <button class="tautan-aksi tautan-aksi--utama" type="submit">Simpan</button>
+                                </form>
+                            </details>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
