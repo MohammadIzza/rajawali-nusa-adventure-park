@@ -1,0 +1,90 @@
+@model RekomendasiVm
+@{
+    ViewData["Title"] = "Wahana alternatif";
+    var tutup = Model.Papan.Where(p => p.W.StatusOperasional != StatusWahana.Buka).ToList();
+    var a = Model.Asal;
+}
+<header class="page-intro">
+    <div class="summary">
+        <div class="summary__card summary__card--intro" style="background-color:var(--color-black)">
+            <h1 class="page-intro__title">Wahana alternatif</h1>
+            <p class="page-intro__text">Untuk pengunjung yang wahana pilihannya sedang tutup. Masukkan tinggi badan agar hanya wahana yang boleh dinaiki yang muncul.</p>
+        </div>
+        <div class="summary__card" data-tone="kuning" style="background-color:var(--color-brand-2)">
+            <span class="summary__label">Sedang tutup</span><span class="summary__value">@tutup.Count</span><span class="summary__note">wahana</span>
+        </div>
+        <div class="summary__card" data-tone="hijau" style="background-color:var(--color-brand-4)">
+            <span class="summary__label">Masih buka</span><span class="summary__value">@Model.Papan.Count(p => p.W.StatusOperasional == StatusWahana.Buka)</span><span class="summary__note">bisa ditawarkan</span>
+        </div>
+    </div>
+</header>
+
+<section class="app-panel app-panel--plain">
+    <header class="app-panel__intro">
+        <div><p class="eyebrow">FR-05 · Cari alternatif</p><h2>Wahana asal & tinggi pengunjung</h2></div>
+    </header>
+    <form method="post" action="/rekomendasi" class="form" style="display:flex;flex-wrap:wrap;gap:1rem;align-items:flex-end">
+        @Html.AntiForgeryToken()
+        <div class="form__row" style="flex:1 1 18rem">
+            <label class="t-t-sm" for="asal">Wahana yang diminati pengunjung</label>
+            <select id="asal" name="asal" class="form__control" required>
+                @if (tutup.Count > 0)
+                {
+                    <optgroup label="Sedang tutup">
+                        @foreach (var p in tutup) { <option value="@p.W.Id" selected="@(p.W.Id == a?.Id)">@p.W.Nama — @p.W.StatusOperasional</option> }
+                    </optgroup>
+                }
+                <optgroup label="Buka">
+                    @foreach (var p in Model.Papan.Where(p => p.W.StatusOperasional == StatusWahana.Buka)) { <option value="@p.W.Id" selected="@(p.W.Id == a?.Id)">@p.W.Nama</option> }
+                </optgroup>
+            </select>
+        </div>
+        <div class="form__row" style="flex:0 1 11rem">
+            <label class="t-t-sm" for="tinggi">Tinggi pengunjung (cm)</label>
+            <input id="tinggi" name="tinggi" type="number" min="50" max="250" inputmode="numeric" class="form__control" value="@Model.Tinggi" placeholder="opsional" />
+        </div>
+        <div class="form__action" style="margin:0">@Tema.Tombol("Cari alternatif", proses: "Mencari…")</div>
+    </form>
+</section>
+
+@if (a is not null)
+{
+    <section class="app-panel" id="hasil">
+        <header class="app-panel__intro">
+            <div>
+                <p class="eyebrow">Rekomendasi</p>
+                <h2>Pengganti @a.Nama</h2>
+                <p class="app-panel__text">
+                    @a.Nama: @a.Kategori, tinggi min. @(a.TinggiMinimalCm > 0 ? $"{a.TinggiMinimalCm} cm" : "bebas") — @Tema.Pil(a.StatusOperasional, kecil: true)
+                    @if (Model.Tinggi is not null) { <text> · disaring untuk tinggi <b>@Model.Tinggi cm</b></text> }
+                </p>
+            </div>
+        </header>
+        @if (Model.Hasil.Count == 0)
+        {
+            <p class="app-empty">Tidak ada wahana Buka yang memenuhi syarat tinggi tersebut.</p>
+        }
+        else
+        {
+            <div class="tabel-gulir">
+                <table class="tabel-raja">
+                    <thead><tr><th>#</th><th>Wahana</th><th>Kategori</th><th>Tinggi minimal</th><th>Kapasitas</th><th>Status</th></tr></thead>
+                    <tbody>
+                        @for (var i = 0; i < Model.Hasil.Count; i++)
+                        {
+                            var h = Model.Hasil[i];
+                            <tr>
+                                <td class="angka">@(i + 1)</td>
+                                <td><span style="display:inline-flex;align-items:center;gap:.5rem">@Tema.IkonWahana(h.Wahana.Id, h.Wahana.Kategori, 24) <a href="/wahana/@h.Wahana.Id">@h.Wahana.Nama</a></span></td>
+                                <td>@h.Wahana.Kategori @if (h.KategoriSama) { <span class="status-pill status-pill--kecil" data-status="Ringan">sama</span> }</td>
+                                <td class="angka"><b>@(h.Wahana.TinggiMinimalCm > 0 ? $"{h.Wahana.TinggiMinimalCm} cm" : "Tanpa syarat")</b></td>
+                                <td class="angka">@h.Wahana.KapasitasPerPutaran org</td>
+                                <td>@Tema.Pil(h.Wahana.StatusOperasional, kecil: true)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+}
