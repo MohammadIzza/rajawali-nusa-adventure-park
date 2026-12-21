@@ -1,125 +1,84 @@
 @model LoginVm
 @{
-    Layout = "_Layout";
-    ViewData["Title"] = "Masuk";
-    var kabin = Enumerable.Range(0, 8).Select(i =>
-    {
-        var a = i / 8.0 * Math.PI * 2;
-        return (X: 100 + Math.Cos(a) * 62, Y: 92 + Math.Sin(a) * 62, I: i);
-    }).ToList();
-    string[] warnaKabin = ["#f1792e", "#ffd23f", "#9b1fbf", "#49c189", "#0040a0", "#8fc0f2", "#f1792e", "#ffd23f"];
-    string F(double v) => v.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
-    const string lintasan = "M20 160 C60 160 60 50 110 50 C160 50 140 140 120 140 C100 140 92 90 130 80 C175 68 185 160 222 160";
+    Layout = null;
     (string Peran, string Id)[] akun = [("Operator", "OP01"), ("Teknisi", "TK01"), ("Manajer", "MGR01"), ("Petugas loket", "LKT01"), ("BIA", "BIA01"), ("Admin TI", "ADM01")];
 }
-<main class="survey-login">
-    <section class="survey-login-art">
-        @*
-          Hero: tiga wahana bertangkai menggantikan huruf F-S-M halaman masuk survei. Geraknya sama —
-          naik satu per satu saat data-siap dipasang, bagian-bagiannya "mekar" — lalu masing-masing hidup:
-          bianglala berputar, kereta coaster meluncur, perahu bergoyang di atas ombak.
-        *@
-        <div class="hero-wahana" data-siap="false" aria-hidden="true">
-            <div class="hero-wahana__baris">
-                <div class="hero-wahana__item">
-                    <svg class="hero-wahana__gambar" viewBox="0 0 200 200">
-                        <circle class="mekar" style="--i:0" cx="100" cy="92" r="84" fill="#e6f0fb" />
-                        <path class="mekar mekar--bawah" style="--i:1" d="M100 92 L62 196 M100 92 L138 196" stroke="#0b2036" stroke-width="5" stroke-linecap="round" />
-                        <g class="putar">
-                            <circle class="mekar" style="--i:2" cx="100" cy="92" r="62" fill="none" stroke="#0040a0" stroke-width="6" />
-                            @foreach (var k in kabin)
-                            {
-                                <line class="mekar" style="--i:3" x1="100" y1="92" x2="@F(k.X)" y2="@F(k.Y)" stroke="#0040a0" stroke-width="2.5" />
-                            }
-                            @foreach (var k in kabin)
-                            {
-                                <g transform="translate(@F(k.X) @F(k.Y))"><g class="kabin"><rect class="mekar" style="--i:@F(4 + k.I * 0.5)" x="-10" y="2" width="20" height="16" rx="6" fill="@warnaKabin[k.I]" /></g></g>
-                            }
-                        </g>
-                        <circle class="mekar" style="--i:3" cx="100" cy="92" r="11" fill="#f1792e" />
-                    </svg>
-                    <span class="hero-wahana__tangkai"></span>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8" />
+    <title>Masuk · RAJAWALI Nusa Adventure Park</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <link href="~/metronic/css/font.css" rel="stylesheet" type="text/css" />
+    <link href="~/metronic/css/pages/login/classic/login-6.css" rel="stylesheet" type="text/css" />
+    <link href="~/metronic/plugins/global/plugins.bundle.css" rel="stylesheet" type="text/css" asp-append-version="true" />
+    <link href="~/metronic/css/style.bundle.css" rel="stylesheet" type="text/css" asp-append-version="true" />
+    <link href="~/css/rajawali.css" rel="stylesheet" type="text/css" asp-append-version="true" />
+    <link rel="shortcut icon" href="~/favicon.svg" type="image/svg+xml" />
+</head>
+<body id="kt_body" class="header-fixed subheader-enabled page-loading">
+    <div class="page-loader page-loader-base">
+        <div class="blockui"><span>Mohon tunggu sebentar...</span><span><div class="spinner spinner-primary"></div></span></div>
+    </div>
+    <div class="d-flex flex-column flex-root">
+        <div class="login login-6 login-signin-on d-flex flex-column-fluid" id="kt_login">
+            <div class="d-flex flex-column flex-lg-row flex-row-fluid text-center" style="background-image: url(/metronic/media/bg/bg-3.jpg);">
+                <div class="d-flex w-100 flex-center p-15">
+                    <div class="login-wrapper">
+                        <div class="text-dark-75 animate__animated animate__fadeInLeft">
+                            <a href="/login">@Tema.Logo(false, 75)</a>
+                            <h3 class="mb-8 mt-22 font-weight-bold">SELAMAT DATANG DI RAJAWALI NUSA ADVENTURE PARK</h3>
+                            <p class="mb-15 text-muted font-weight-bold">Aplikasi Inspeksi Harian, Laporan Kerusakan, dan Status Operasional 12 Wahana untuk Operator, Teknisi, Manajer, dan Petugas Loket</p>
+                        </div>
+                    </div>
                 </div>
-                <div class="hero-wahana__item">
-                    <svg class="hero-wahana__gambar" viewBox="0 0 240 200">
-                        <rect class="mekar" style="--i:0" x="8" y="22" width="224" height="170" rx="85" fill="#0040a0" />
-                        <path class="mekar" style="--i:1" d="@lintasan" fill="none" stroke="#ffd23f" stroke-width="7" stroke-linecap="round" />
-                        @{ int[] tiang = [40, 75, 110, 150, 190]; }
-                        @for (var i = 0; i < tiang.Length; i++)
-                        {
-                            <line class="mekar mekar--bawah" style="--i:@F(2 + i * 0.4)" x1="@tiang[i]" y1="@(i == 2 ? 60 : 120)" x2="@tiang[i]" y2="192" stroke="#8fc0f2" stroke-width="3" />
-                        }
-                        <g class="kereta" style="offset-path:path('@lintasan')">
-                            <rect x="-15" y="-16" width="30" height="14" rx="5" fill="#f1792e" />
-                            <circle cx="-8" cy="-2" r="3" fill="#fff" /><circle cx="8" cy="-2" r="3" fill="#fff" />
-                        </g>
-                    </svg>
-                    <span class="hero-wahana__tangkai"></span>
-                </div>
-                <div class="hero-wahana__item">
-                    <svg class="hero-wahana__gambar" viewBox="0 0 200 200">
-                        <path class="mekar" style="--i:0" d="M100 8 C150 8 192 50 192 100 C192 150 150 192 100 192 C50 192 8 150 8 100 C8 50 50 8 100 8Z" fill="#9b1fbf" />
-                        <g class="perahu">
-                            <ellipse class="mekar" style="--i:2" cx="100" cy="108" rx="56" ry="24" fill="#f1792e" />
-                            <ellipse class="mekar" style="--i:3" cx="100" cy="102" rx="34" ry="11" fill="#fff" />
-                            <circle class="mekar mekar--bawah" style="--i:4" cx="78" cy="92" r="8" fill="#ffd23f" />
-                            <circle class="mekar mekar--bawah" style="--i:4.5" cx="100" cy="92" r="8" fill="#ffd23f" />
-                            <circle class="mekar mekar--bawah" style="--i:5" cx="122" cy="92" r="8" fill="#ffd23f" />
-                        </g>
-                        <path class="ombak mekar" style="--i:1" d="M20 140 q15 -12 30 0 t30 0 t30 0 t30 0 t30 0" fill="none" stroke="#8fc0f2" stroke-width="8" stroke-linecap="round" />
-                        <path class="ombak ombak--2 mekar" style="--i:1.5" d="M30 162 q15 -12 30 0 t30 0 t30 0 t30 0" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" />
-                    </svg>
-                    <span class="hero-wahana__tangkai"></span>
+                <div class="login-divider"><div></div></div>
+                <div class="d-flex w-100 flex-center p-15 position-relative overflow-hidden">
+                    <div class="login-wrapper">
+                        <div class="login-signin animate__animated animate__fadeInRight">
+                            <div class="text-center mb-10 mb-lg-20">
+                                <h2 class="font-weight-bold">SIGN IN</h2>
+                                <p class="text-muted font-weight-bold">Masukkan ID Pengguna dan Password Anda</p>
+                            </div>
+                            <form class="form text-left" method="post" action="/login">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="kembali" value="@Model.Kembali" />
+                                <div class="form-group py-2 m-0">
+                                    <input class="form-control h-auto border-0 px-0 placeholder-dark-25" type="text" placeholder="ID Pengguna (mis. OP01)" name="id" id="id"
+                                           autocomplete="username" required value="@Model.Id" autofocus="@(Model.Id is null)" style="text-transform:uppercase" />
+                                </div>
+                                <div class="form-group py-2 border-top m-0">
+                                    <input class="form-control h-auto border-0 px-0 placeholder-dark-25" type="password" placeholder="Password" name="sandi" id="sandi"
+                                           autocomplete="current-password" required autofocus="@(Model.Id is not null)" />
+                                </div>
+                                @if (Model.Galat is not null)
+                                {
+                                    <div class="alert alert-custom alert-light-danger py-3 px-4 mt-5 mb-0" role="alert">
+                                        <div class="alert-text font-weight-bold">@Model.Galat</div>
+                                    </div>
+                                }
+                                <div class="text-center mt-15">
+                                    <button type="submit" class="btn btn-primary btn-pill shadow-sm py-4 px-9 font-weight-bold">Masuk</button>
+                                </div>
+                            </form>
+                            <div class="text-center mt-10">
+                                <span class="text-muted font-weight-bold font-size-sm">------------ akun demo · password <code>@Model.SandiDemo</code> ------------</span>
+                                <div class="d-flex flex-wrap justify-content-center mt-4">
+                                    @foreach (var a in akun)
+                                    {
+                                        <button type="button" class="btn btn-light-primary btn-sm btn-pill font-weight-bold m-1" data-isi-id="@a.Id" title="Isi ID @a.Id">@a.Peran · @a.Id</button>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
-            <div style="display:flex;justify-content:center">
-                <span class="hero-wahana__merek" style="display:flex;align-items:center;gap:.5rem">
-                    @Tema.Lambang(40)
-                    <span style="font-weight:700;font-size:1.6rem;letter-spacing:-.02em;color:var(--color-black)">rajawali</span>
-                </span>
-            </div>
         </div>
-    </section>
-
-    <section class="survey-login-form">
-        <div class="survey-login-intro">
-            <p class="eyebrow">RAJAWALI · Nusa Adventure Park</p>
-            <h2 class="t-h-4xs">Selamat datang<br />kembali.</h2>
-            <p class="survey-login-form__text t-t-md">Masuk untuk mengisi inspeksi harian, menangani kerusakan, dan memantau status 12 wahana.</p>
-        </div>
-        <div class="survey-login-panel">
-            <form method="post" action="/login" class="form survey-login-form__fields">
-                @Html.AntiForgeryToken()
-                <input type="hidden" name="kembali" value="@Model.Kembali" />
-                <label class="survey-login-field" for="id">
-                    <span>ID Pengguna</span>
-                    <input id="id" name="id" type="text" autocomplete="username" placeholder="mis. OP01" required value="@Model.Id"
-                           aria-invalid="@(Model.Galat is null ? "false" : "true")" class="form__control" style="text-transform:uppercase" autofocus="@(Model.Id is null)" />
-                </label>
-                <label class="survey-login-field" for="sandi">
-                    <span>Kata sandi</span>
-                    <input id="sandi" name="sandi" type="password" autocomplete="current-password" required
-                           aria-invalid="@(Model.Galat is null ? "false" : "true")" class="form__control" autofocus="@(Model.Id is not null)" />
-                </label>
-                @if (Model.Galat is not null)
-                {
-                    <p role="alert" class="survey-login-error">@Model.Galat</p>
-                }
-                @Tema.Tombol("Masuk", proses: "Memeriksa…", kelas: "survey-login-submit")
-            </form>
-            <div class="survey-demo-accounts">
-                <strong>Lingkungan demo · data fiktif</strong>
-                <p>Semua akun demo memakai kata sandi <code>@Model.SandiDemo</code>.</p>
-                <dl>
-                    @foreach (var a in akun)
-                    {
-                        <dt>@a.Peran</dt>
-                        <dd><code>@a.Id</code></dd>
-                    }
-                </dl>
-            </div>
-        </div>
-    </section>
-
-    <div class="survey-login-hills" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><i></i></div>
-</main>
+    </div>
+    <script>var KTAppSettings = { "breakpoints": { "sm": 576, "md": 768, "lg": 992, "xl": 1200, "xxl": 1200 }, "colors": { "theme": { "base": { "white": "#ffffff", "primary": "#6993FF", "secondary": "#E5EAEE", "success": "#1BC5BD", "info": "#8950FC", "warning": "#FFA800", "danger": "#F64E60", "light": "#F3F6F9", "dark": "#212121" } } }, "font-family": "Poppins" };</script>
+    <script src="~/metronic/plugins/global/plugins.bundle.js" asp-append-version="true"></script>
+    <script src="~/metronic/js/scripts.bundle.js" asp-append-version="true"></script>
+    <script src="~/js/rajawali.js" asp-append-version="true"></script>
+</body>
+</html>

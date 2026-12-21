@@ -1,13 +1,26 @@
 @model int
 @{
-    Layout = "_Layout";
-    ViewData["Title"] = Model == 404 ? "Tidak ditemukan" : "Terjadi galat";
+    Layout = null;
 }
-<main class="mx-auto w-full max-w-6xl px-4 pt-5 pb-10" style="min-height:60vh;display:flex;align-items:center">
-    <div>
-        <p class="eyebrow">Kode @Model</p>
-        <h1 class="t-h-xs page-title" style="margin:.5rem 0 1rem">@(Model == 404 ? "Halaman ini tidak ada." : Model == 403 ? "Anda tidak punya akses ke halaman ini." : "Ada yang tidak beres di sisi kami.")</h1>
-        <p class="t-t-md redup" style="margin-bottom:1.5rem">@(Model == 404 ? "Mungkin tautannya salah ketik atau datanya sudah dihapus." : "Coba muat ulang, atau kembali ke beranda.")</p>
-        <a class="tautan-aksi tautan-aksi--utama" href="/dashboard">← Kembali ke beranda</a>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8" />
+    <title>@(Model == 404 ? "Tidak ditemukan" : "Terjadi galat") · RAJAWALI</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <link href="~/metronic/css/font.css" rel="stylesheet" type="text/css" />
+    <link href="~/metronic/plugins/global/plugins.bundle.css" rel="stylesheet" type="text/css" />
+    <link href="~/metronic/css/style.bundle.css" rel="stylesheet" type="text/css" />
+    <link rel="shortcut icon" href="~/favicon.svg" type="image/svg+xml" />
+</head>
+<body class="d-flex flex-center min-vh-100" style="background-image: url(/metronic/media/bg/bg-10.jpg); background-size: cover">
+    <div class="card card-custom shadow-sm animate__animated animate__zoomIn" style="max-width:34rem">
+        <div class="card-body p-12 text-center">
+            <span class="symbol symbol-80 symbol-light-danger mb-6"><span class="symbol-label font-size-h1 font-weight-boldest text-danger">@Model</span></span>
+            <h2 class="font-weight-bolder text-dark mb-3">@(Model == 404 ? "Halaman ini tidak ada." : Model == 403 ? "Anda tidak punya akses ke halaman ini." : "Ada yang tidak beres di sisi kami.")</h2>
+            <p class="text-muted font-weight-bold mb-8">@(Model == 404 ? "Mungkin tautannya salah ketik atau datanya sudah dihapus." : "Coba muat ulang, atau kembali ke beranda.")</p>
+            <a href="/dashboard" class="btn btn-primary btn-pill font-weight-bold px-9">Kembali ke Beranda</a>
+        </div>
     </div>
-</main>
+</body>
+</html>
