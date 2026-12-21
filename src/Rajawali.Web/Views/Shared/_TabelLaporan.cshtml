@@ -1,26 +1,54 @@
 @model IEnumerable<LaporanKerusakan>
 @if (!Model.Any())
 {
-    <p class="app-empty">Tidak ada laporan di sini.</p>
+    <div class="text-center text-muted py-10">Tidak ada laporan di sini.</div>
 }
 else
 {
-    <div class="tabel-gulir">
-        <table class="tabel-raja">
+    <div class="table-responsive">
+        <table class="table table-head-custom table-head-bg table-vertical-center table-hover">
             <thead>
-                <tr><th>Laporan</th><th>Wahana</th><th>Tingkat</th><th>Status</th><th>Teknisi</th><th>Dibuat</th><th>Durasi tutup</th></tr>
+                <tr class="text-left text-uppercase">
+                    <th class="pl-7" style="min-width:150px"><span class="text-dark-75">Laporan</span></th>
+                    <th style="min-width:220px">Wahana &amp; temuan</th>
+                    <th>Tingkat</th>
+                    <th>Status</th>
+                    <th style="min-width:120px">Teknisi</th>
+                    <th style="min-width:130px">Dibuat</th>
+                    <th class="text-right pr-7" style="min-width:110px">Durasi tutup</th>
+                </tr>
             </thead>
             <tbody>
                 @foreach (var l in Model)
                 {
                     <tr>
-                        <td><a href="/laporan/@l.Id">@l.Id</a><br /><span class="redup" style="font-size:.78rem">@l.Sumber</span></td>
-                        <td><b>@l.Wahana.Nama</b><br /><span class="redup" style="font-size:.78rem">@(l.Temuan.Length > 70 ? l.Temuan[..70] + "…" : l.Temuan)</span></td>
+                        <td class="pl-7 py-6">
+                            <a href="/laporan/@l.Id" class="text-dark-75 font-weight-bolder text-hover-primary mb-1 font-size-lg">@l.Id</a>
+                            <span class="text-muted font-weight-bold d-block">@l.Sumber</span>
+                        </td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <div class="symbol symbol-40 symbol-light mr-4 flex-shrink-0"><span class="symbol-label">@Tema.IkonWahana(l.WahanaId, l.Wahana.Kategori, 24)</span></div>
+                                <div>
+                                    <span class="text-dark-75 font-weight-bolder d-block font-size-lg">@l.Wahana.Nama</span>
+                                    <span class="text-muted font-weight-bold">@(l.Temuan.Length > 70 ? l.Temuan[..70] + "…" : l.Temuan)</span>
+                                </div>
+                            </div>
+                        </td>
                         <td>@Tema.Pil(l.Tingkat, kecil: true)</td>
                         <td>@Tema.Pil(l.Status, kecil: true)</td>
-                        <td>@(l.Teknisi?.Nama ?? "—")</td>
-                        <td class="angka">@Waktu.TanggalJam(l.DibuatAt)</td>
-                        <td class="angka">@(l.DurasiTutupJam is null ? Waktu.Relatif(l.DibuatAt).Replace(" lalu", "") + " (berjalan)" : Waktu.Durasi(l.DurasiTutupJam))</td>
+                        <td><span class="text-dark-75 font-weight-bold">@(l.Teknisi?.Nama ?? "—")</span></td>
+                        <td><span class="text-dark-75 font-weight-bolder d-block">@Waktu.Tanggal(l.DibuatAt)</span><span class="text-muted font-weight-bold">@Waktu.Jam(l.DibuatAt)</span></td>
+                        <td class="text-right pr-7">
+                            @if (l.DurasiTutupJam is null)
+                            {
+                                <span class="text-warning font-weight-bolder">@Waktu.Relatif(l.DibuatAt).Replace(" lalu", "")</span><span class="text-muted font-weight-bold d-block">berjalan</span>
+                            }
+                            else
+                            {
+                                <span class="text-dark-75 font-weight-bolder">@Waktu.Durasi(l.DurasiTutupJam)</span>
+                            }
+                        </td>
                     </tr>
                 }
             </tbody>

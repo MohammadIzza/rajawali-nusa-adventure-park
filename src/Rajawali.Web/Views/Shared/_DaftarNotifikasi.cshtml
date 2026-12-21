@@ -5,39 +5,40 @@
 }
 @if (!Model.Any())
 {
-    <p class="app-empty">Belum ada notifikasi.</p>
+    <div class="text-center text-muted py-10">Belum ada notifikasi.</div>
 }
 else
 {
-    <ul class="notif-daftar">
-        @foreach (var n in Model)
-        {
-            <li data-jenis="@n.Jenis" data-baru="@((!n.Dibaca && n.PenerimaId is not null && !tampilPenerima) ? "true" : "false")">
-                <span class="notif-daftar__ikon" aria-hidden="true">@(n.Jenis == "Dibuka Kembali" ? "✓" : n.Jenis == "Dalam Perbaikan" ? "⚙" : "🔔")</span>
-                <div>
-                    <b>@n.Jenis · @n.Wahana.Nama</b>
-                    <div style="font-size:.9rem;margin-top:.15rem">@n.Pesan</div>
-                    <small>
-                        @n.Id · @Waktu.TanggalJam(n.WaktuNotifikasi) (@Waktu.Relatif(n.WaktuNotifikasi))
-                        @if (tampilPenerima) { <text> · ke @(n.Penerima?.Nama ?? "—")</text> }
-                    </small>
-                </div>
-                <div style="display:flex;flex-direction:column;align-items:flex-end;gap:.4rem">
-                    @Tema.Pil(n.StatusNotifikasi, kecil: true)
-                    @if (n.Jenis != "Dibuka Kembali" && n.Wahana.StatusOperasional != StatusWahana.Buka)
-                    {
-                        <a class="tautan-aksi" style="font-size:.75rem;padding:.3rem .7rem" href="/rekomendasi?asal=@n.WahanaId">Alternatif</a>
-                    }
-                    @if (bolehTandai && !n.Dibaca)
-                    {
-                        <form method="post" action="/notifikasi/baca">
-                            @Html.AntiForgeryToken()
-                            <input type="hidden" name="id" value="@n.Id" />
-                            <button class="tautan-aksi" style="font-size:.75rem;padding:.3rem .7rem" type="submit">Tandai dibaca</button>
-                        </form>
-                    }
-                </div>
-            </li>
-        }
-    </ul>
+    @foreach (var n in Model)
+    {
+        var w = n.Jenis switch { "Dibuka Kembali" => "success", "Dalam Perbaikan" => "info", _ => "warning" };
+        var baru = !n.Dibaca && n.PenerimaId is not null && !tampilPenerima;
+        <div class="d-flex align-items-start mb-8 @(baru ? "raja-notif-baru" : "")">
+            <div class="symbol symbol-45 symbol-light-@w mr-5 flex-shrink-0">
+                <span class="symbol-label">@Tema.Ikon(n.Jenis == "Dibuka Kembali" ? "centang" : n.Jenis == "Dalam Perbaikan" ? "alat" : "lonceng", $"svg-icon-{w}", "svg-icon-lg")</span>
+            </div>
+            <div class="d-flex flex-column flex-grow-1 mr-3">
+                <span class="text-dark-75 font-weight-bolder font-size-lg">@n.Jenis · @n.Wahana.Nama
+                    @if (baru) { <span class="label label-inline label-light-danger font-weight-bold ml-2">Baru</span> }
+                </span>
+                <span class="text-dark-50 font-weight-bold">@n.Pesan</span>
+                <span class="text-muted font-size-sm mt-1">@n.Id · @Waktu.TanggalJam(n.WaktuNotifikasi) (@Waktu.Relatif(n.WaktuNotifikasi))@(tampilPenerima ? $" · ke {n.Penerima?.Nama ?? "—"}" : "")</span>
+            </div>
+            <div class="d-flex flex-column align-items-end flex-shrink-0">
+                @Tema.Pil(n.StatusNotifikasi, kecil: true)
+                @if (n.Jenis != "Dibuka Kembali" && n.Wahana.StatusOperasional != StatusWahana.Buka)
+                {
+                    <a class="btn btn-light-primary btn-xs font-weight-bold mt-2" href="/rekomendasi?asal=@n.WahanaId">Alternatif</a>
+                }
+                @if (bolehTandai && !n.Dibaca)
+                {
+                    <form method="post" action="/notifikasi/baca" class="mt-2">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@n.Id" />
+                        <button class="btn btn-light btn-xs font-weight-bold" type="submit">Tandai dibaca</button>
+                    </form>
+                }
+            </div>
+        </div>
+    }
 }

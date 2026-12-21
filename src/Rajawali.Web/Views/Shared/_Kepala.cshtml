@@ -1,32 +1,54 @@
 @model KepalaHalaman
-@* PageIntro + SummaryCard tema: kartu gelap berjudul disusul kartu-kartu ringkasan yang miring bertumpuk. *@
+@*
+  Kartu pembuka halaman — bentuk kartu "Selamat Datang" di beranda PPM SIPP: judul + keterangan,
+  garis pemisah, lalu deret statistik berikon (Usulan Baru / Total: n …).
+*@
 @{
-    var nada = new Dictionary<string, string>
+    string Warna(string nada) => nada switch
     {
-        ["kuning"] = "var(--color-brand-2)", ["biru"] = "var(--color-brand-5)", ["tosca"] = "var(--color-brand-4)",
-        ["hijau"] = "var(--color-brand-4)", ["oranye"] = "var(--color-brand-1)", ["merah"] = "var(--color-raja-merah)",
-        ["ungu"] = "var(--color-brand-7)", ["biru-tua"] = "var(--color-brand-3)",
+        "kuning" => "warning", "biru" or "biru-tua" => "primary", "hijau" or "tosca" => "success",
+        "merah" => "danger", "oranye" or "ungu" => "info", _ => "primary",
+    };
+    string Ikon(string nada) => nada switch
+    {
+        "kuning" => "jam", "hijau" or "tosca" => "centang", "merah" => "peringatan", "oranye" => "alat", "ungu" => "grafik", _ => "papan",
     };
 }
-<header class="page-intro">
-    <div class="summary">
-        <div class="summary__card summary__card--intro" style="background-color:var(--color-black)">
-            <h1 class="page-intro__title">@Model.Judul</h1>
-            @if (Model.Pengantar is not null)
-            {
-                <p class="page-intro__text">@Model.Pengantar</p>
-            }
-        </div>
-        @foreach (var k in Model.Kartu)
-        {
-            <div class="summary__card" data-tone="@k.Nada" style="background-color:@nada.GetValueOrDefault(k.Nada, nada["kuning"])">
-                <span class="summary__label">@k.Label</span>
-                <span class="summary__value">@k.Nilai</span>
-                @if (k.Catatan is not null)
+<div class="card card-custom gutter-b animate__animated animate__fadeIn">
+    <div class="card-body">
+        <div class="d-flex align-items-center justify-content-between flex-wrap">
+            <div class="mr-3">
+                <span class="d-flex align-items-center text-dark font-size-h5 font-weight-bold mr-3">
+                    @Model.Judul <i class="flaticon2-correct text-success icon-md ml-2"></i>
+                </span>
+                @if (Model.Pengantar is not null)
                 {
-                    <span class="summary__note">@k.Catatan</span>
+                    <div class="font-weight-bold text-dark-50 py-2">@Model.Pengantar</div>
+                }
+            </div>
+        </div>
+        @if (Model.Kartu.Count > 0)
+        {
+            <div class="separator separator-solid my-7"></div>
+            <div class="d-flex align-items-center flex-wrap">
+                @foreach (var k in Model.Kartu)
+                {
+                    var w = Warna(k.Nada);
+                    <div class="d-flex align-items-center flex-lg-fill mr-5 my-1">
+                        <span class="mr-4">
+                            <span class="symbol symbol-45 symbol-light-@w"><span class="symbol-label">@Tema.Ikon(Ikon(k.Nada), $"svg-icon-{w}", "svg-icon-xl")</span></span>
+                        </span>
+                        <div class="d-flex flex-column text-dark-75">
+                            <span class="font-weight-bolder font-size-sm">@k.Label</span>
+                            <span class="font-weight-bolder font-size-h5">@k.Nilai</span>
+                            @if (k.Catatan is not null)
+                            {
+                                <span class="text-muted font-size-xs font-weight-bold">@k.Catatan</span>
+                            }
+                        </div>
+                    </div>
                 }
             </div>
         }
     </div>
-</header>
+</div>

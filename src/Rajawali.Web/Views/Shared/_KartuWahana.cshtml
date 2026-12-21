@@ -1,20 +1,30 @@
 @model WahanaPapan
-@{ var w = Model.W; }
-<a href="/wahana/@w.Id" class="papan__kartu" data-status="@w.StatusOperasional">
-    <div class="papan__kepala">
-        <span class="papan__ikon">@Tema.IkonWahana(w.Id, w.Kategori)</span>
-        <span style="min-width:0">
-            <span class="papan__id">@w.Id · @w.Kategori</span>
-            <span class="papan__nama" style="display:block">@w.Nama</span>
-        </span>
-    </div>
-    <div class="papan__meta">
-        <span><b>@w.KapasitasPerPutaran</b> org/putaran</span>
-        <span>Tinggi min. <b>@(w.TinggiMinimalCm > 0 ? $"{w.TinggiMinimalCm} cm" : "bebas")</b></span>
-        <span>Inspeksi: <b style="@(Model.InspeksiHariIni == "Tidak Layak" ? "color:var(--danger)" : "")">@(Model.InspeksiHariIni ?? "belum")</b></span>
-    </div>
-    <div class="papan__kaki">
-        @Tema.Pil(w.StatusOperasional, kecil: true)
-        <span class="papan__sejak">@(w.StatusOperasional == StatusWahana.Buka ? "" : $"sejak {Waktu.Relatif(w.StatusSejak)}")</span>
-    </div>
-</a>
+@{
+    var w = Model.W;
+    var warna = Tema.Warna(w.StatusOperasional);
+}
+<div class="col-xl-4 col-lg-6 col-md-6">
+    <a href="/wahana/@w.Id" class="card card-custom card-stretch gutter-b raja-kartu-wahana raja-kartu-@warna text-decoration-none">
+        <div class="card-body d-flex flex-column">
+            <div class="d-flex align-items-center mb-5">
+                <div class="symbol symbol-50 symbol-light-@warna mr-4 flex-shrink-0">
+                    <span class="symbol-label">@Tema.IkonWahana(w.Id, w.Kategori, 30)</span>
+                </div>
+                <div class="d-flex flex-column flex-grow-1 min-w-0">
+                    <span class="text-muted font-weight-bold font-size-sm">@w.Id · @w.Kategori</span>
+                    <span class="text-dark-75 font-weight-bolder font-size-lg text-hover-primary">@w.Nama</span>
+                </div>
+            </div>
+            <div class="d-flex flex-wrap font-size-sm mb-5">
+                <div class="mr-6 mb-2"><span class="text-muted d-block">Kapasitas</span><span class="text-dark-75 font-weight-bolder">@w.KapasitasPerPutaran org</span></div>
+                <div class="mr-6 mb-2"><span class="text-muted d-block">Tinggi min.</span><span class="text-dark-75 font-weight-bolder">@(w.TinggiMinimalCm > 0 ? $"{w.TinggiMinimalCm} cm" : "Bebas")</span></div>
+                <div class="mb-2"><span class="text-muted d-block">Inspeksi</span>
+                    <span class="font-weight-bolder text-@(Model.InspeksiHariIni is null ? "warning" : Tema.Warna(Model.InspeksiHariIni))">@(Model.InspeksiHariIni ?? "Belum")</span></div>
+            </div>
+            <div class="d-flex align-items-center justify-content-between mt-auto">
+                @Tema.Pil(w.StatusOperasional)
+                <span class="text-muted font-size-xs font-weight-bold">@(w.StatusOperasional == StatusWahana.Buka ? "" : $"sejak {Waktu.Relatif(w.StatusSejak)}")</span>
+            </div>
+        </div>
+    </a>
+</div>
