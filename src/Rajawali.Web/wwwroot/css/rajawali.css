@@ -31,3 +31,40 @@
   .raja-denyut, .animate__animated {animation: none !important}
   .raja-kartu-wahana {transition: none}
 }
+
+/* ══ Halaman masuk (Metronic login-1) ═══════════════════════════════════════════════════════════
+   Panel kiri memakai latar gradasi yang sama dengan header aplikasi (bg-10.jpg), berisi ilustrasi
+   tiga wahana: bagian-bagiannya "mekar" saat halaman dibuka, lalu bianglala berputar pelan, kereta
+   coaster meluncur di lintasan, dan perahu bergoyang di atas ombak. */
+.raja-login-aside {background-size: cover; background-position: center top; background-color: #3F6AD8}
+.raja-id {text-transform: uppercase}
+.raja-id::placeholder {text-transform: none}
+
+.raja-hero__baris {display: flex; align-items: flex-end; gap: 1.25rem; width: 100%; max-width: 520px}
+.raja-hero__gambar {flex: 1 1 0; min-width: 0; aspect-ratio: 1; overflow: visible}
+.raja-hero__gambar--lebar {flex-grow: 1.25; aspect-ratio: 240 / 200}
+
+.raja-hero .mekar {transform-box: fill-box; transform-origin: 50% 50%; transform: scale(0); opacity: 0}
+.raja-hero .mekar--bawah {transform-origin: 50% 100%}
+.raja-hero[data-siap="true"] .mekar {animation: raja-mekar .9s cubic-bezier(.34, 1.56, .64, 1) forwards; animation-delay: calc(.3s + var(--i, 0) * .07s)}
+@keyframes raja-mekar {to {transform: scale(1); opacity: 1}}
+.raja-hero .putar {transform-box: view-box; transform-origin: 100px 92px; animation: raja-putar 26s linear infinite}
+@keyframes raja-putar {to {transform: rotate(360deg)}}
+.raja-hero .kabin {transform-box: fill-box; transform-origin: 50% 0; animation: raja-putar-balik 26s linear infinite}
+@keyframes raja-putar-balik {to {transform: rotate(-360deg)}}
+.raja-hero .kereta {offset-rotate: auto; animation: raja-meluncur 5.5s cubic-bezier(.45, .05, .55, .95) infinite}
+@keyframes raja-meluncur {from {offset-distance: 0%} to {offset-distance: 100%}}
+.raja-hero .ombak {animation: raja-ombak 3.2s ease-in-out infinite alternate}
+.raja-hero .ombak--2 {animation-duration: 4.1s; animation-delay: -1s}
+@keyframes raja-ombak {from {transform: translateX(-6px)} to {transform: translateX(6px)}}
+.raja-hero .perahu {transform-box: fill-box; transform-origin: 50% 100%; animation: raja-goyang 3.2s ease-in-out infinite alternate}
+@keyframes raja-goyang {from {transform: rotate(-5deg) translateY(1px)} to {transform: rotate(5deg) translateY(-2px)}}
+
+@media (max-width: 991.98px) {
+  .login.login-1 .aside-img {min-height: 220px !important}
+  .raja-hero__baris {max-width: 380px}
+}
+@media (prefers-reduced-motion: reduce) {
+  .raja-hero .mekar {transform: none; opacity: 1; animation: none}
+  .raja-hero .putar, .raja-hero .kabin, .raja-hero .kereta, .raja-hero .ombak, .raja-hero .perahu {animation: none}
+}
