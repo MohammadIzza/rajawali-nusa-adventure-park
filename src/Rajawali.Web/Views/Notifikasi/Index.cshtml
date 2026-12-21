@@ -1,0 +1,26 @@
+@model NotifikasiVm
+@{
+    ViewData["Title"] = "Notifikasi";
+    ViewData["BolehTandai"] = Model.Penerima;
+    ViewData["TampilPenerima"] = !Model.Penerima;
+}
+<partial name="_Kepala" model="Model.Kepala" />
+
+<section class="app-panel app-panel--plain" data-segarkan>
+    <header class="app-panel__intro">
+        <div>
+            <p class="eyebrow">FR-04 · Notifikasi otomatis</p>
+            <h2>@(Model.Penerima ? "Kotak masuk Anda" : "Log pengiriman ke petugas loket")</h2>
+            <p class="app-panel__text">Halaman ini memeriksa notifikasi baru setiap 10 detik — tidak perlu memuat ulang.</p>
+        </div>
+        @if (Model.Penerima && Model.Data.Any(n => !n.Dibaca))
+        {
+            <form method="post" action="/notifikasi/baca">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="semua" />
+                <button class="tautan-aksi" type="submit">Tandai semua dibaca</button>
+            </form>
+        }
+    </header>
+    <partial name="_DaftarNotifikasi" model="Model.Data" view-data="ViewData" />
+</section>

@@ -1,0 +1,43 @@
+@model IEnumerable<Notifikasi>
+@{
+    var bolehTandai = ViewData["BolehTandai"] as bool? ?? false;
+    var tampilPenerima = ViewData["TampilPenerima"] as bool? ?? false;
+}
+@if (!Model.Any())
+{
+    <p class="app-empty">Belum ada notifikasi.</p>
+}
+else
+{
+    <ul class="notif-daftar">
+        @foreach (var n in Model)
+        {
+            <li data-jenis="@n.Jenis" data-baru="@((!n.Dibaca && n.PenerimaId is not null && !tampilPenerima) ? "true" : "false")">
+                <span class="notif-daftar__ikon" aria-hidden="true">@(n.Jenis == "Dibuka Kembali" ? "✓" : n.Jenis == "Dalam Perbaikan" ? "⚙" : "🔔")</span>
+                <div>
+                    <b>@n.Jenis · @n.Wahana.Nama</b>
+                    <div style="font-size:.9rem;margin-top:.15rem">@n.Pesan</div>
+                    <small>
+                        @n.Id · @Waktu.TanggalJam(n.WaktuNotifikasi) (@Waktu.Relatif(n.WaktuNotifikasi))
+                        @if (tampilPenerima) { <text> · ke @(n.Penerima?.Nama ?? "—")</text> }
+                    </small>
+                </div>
+                <div style="display:flex;flex-direction:column;align-items:flex-end;gap:.4rem">
+                    @Tema.Pil(n.StatusNotifikasi, kecil: true)
+                    @if (n.Jenis != "Dibuka Kembali" && n.Wahana.StatusOperasional != StatusWahana.Buka)
+                    {
+                        <a class="tautan-aksi" style="font-size:.75rem;padding:.3rem .7rem" href="/rekomendasi?asal=@n.WahanaId">Alternatif</a>
+                    }
+                    @if (bolehTandai && !n.Dibaca)
+                    {
+                        <form method="post" action="/notifikasi/baca">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@n.Id" />
+                            <button class="tautan-aksi" style="font-size:.75rem;padding:.3rem .7rem" type="submit">Tandai dibaca</button>
+                        </form>
+                    }
+                </div>
+            </li>
+        }
+    </ul>
+}
