@@ -1,0 +1,13 @@
+@model int
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = Model == 404 ? "Tidak ditemukan" : "Terjadi galat";
+}
+<main class="mx-auto w-full max-w-6xl px-4 pt-5 pb-10" style="min-height:60vh;display:flex;align-items:center">
+    <div>
+        <p class="eyebrow">Kode @Model</p>
+        <h1 class="t-h-xs page-title" style="margin:.5rem 0 1rem">@(Model == 404 ? "Halaman ini tidak ada." : Model == 403 ? "Anda tidak punya akses ke halaman ini." : "Ada yang tidak beres di sisi kami.")</h1>
+        <p class="t-t-md redup" style="margin-bottom:1.5rem">@(Model == 404 ? "Mungkin tautannya salah ketik atau datanya sudah dihapus." : "Coba muat ulang, atau kembali ke beranda.")</p>
+        <a class="tautan-aksi tautan-aksi--utama" href="/dashboard">← Kembali ke beranda</a>
+    </div>
+</main>
