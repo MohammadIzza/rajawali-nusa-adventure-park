@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Rajawali.Web/Rajawali.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Rajawali.Tests/Rajawali.Tests.csproj" />
+  </Folder>
+</Solution>

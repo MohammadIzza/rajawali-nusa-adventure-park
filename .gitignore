@@ -1,0 +1,13 @@
+# .NET
+bin/
+obj/
+publish/
+TestResults/
+*.user
+*.suo
+.vs/
+.vscode/
+
+# rahasia & lokal
+.env
+*.log
