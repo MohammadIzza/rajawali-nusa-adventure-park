@@ -67,6 +67,8 @@ public class NotifikasiController(RajawaliDbContext db, DataRajawali data) : Das
         var baru = sejak is null ? [] : await q.Where(n => n.WaktuNotifikasi > sejak.Value.ToUniversalTime())
             .OrderByDescending(n => n.WaktuNotifikasi).Take(5).Select(n => new { n.Pesan, n.Jenis }).ToListAsync<object>();
         var belum = u.Peran == Data.Peran.Loket ? await data.BelumDibacaAsync(u.Id) : 0;
-        return Json(new { terbaru = terbaru is null ? null : DateTime.SpecifyKind(terbaru.Value, DateTimeKind.Utc).ToString("O"), baru, belum });
+        var daftar = (await q.Include(n => n.Wahana).OrderByDescending(n => n.WaktuNotifikasi).ThenByDescending(n => n.Id).Take(6).ToListAsync())
+            .Select(n => new { wahanaId = n.WahanaId, wahana = n.Wahana.Nama, n.Jenis, n.Pesan, relatif = Waktu.Relatif(n.WaktuNotifikasi), dibaca = n.Dibaca });
+        return Json(new { terbaru = terbaru is null ? null : DateTime.SpecifyKind(terbaru.Value, DateTimeKind.Utc).ToString("O"), baru, belum, daftar });
     }
 }
