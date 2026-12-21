@@ -1,0 +1,79 @@
+@model WahanaDetailVm
+@{
+    var w = Model.P.W;
+    ViewData["Title"] = w.Nama;
+    var kepala = new KepalaHalaman(w.Nama, w.Deskripsi,
+    [
+        new("Status", w.StatusOperasional, w.StatusOperasional == StatusWahana.Buka ? "siap dinaiki" : $"sejak {Waktu.Relatif(w.StatusSejak)}",
+            w.StatusOperasional == StatusWahana.Buka ? "hijau" : w.StatusOperasional == StatusWahana.TutupSementara ? "kuning" : "oranye"),
+        new("Inspeksi hari ini", Model.P.InspeksiHariIni ?? "Belum", Model.P.InspeksiJam is null ? "menunggu operator" : $"selesai {Waktu.Jam(Model.P.InspeksiJam)}", "biru"),
+        new("Kerusakan 30 hari", Model.P.Kerusakan30H.ToString(), $"{Model.P.LaporanTerbuka} masih terbuka", "ungu"),
+    ]);
+}
+<partial name="_Kepala" model="kepala" />
+
+<section class="app-panel app-panel--plain">
+    <dl class="rincian">
+        <div><dt>ID wahana</dt><dd>@w.Id</dd></div>
+        <div><dt>Kategori</dt><dd>@w.Kategori</dd></div>
+        <div><dt>Kapasitas per putaran</dt><dd>@w.KapasitasPerPutaran orang</dd></div>
+        <div><dt>Tinggi minimal</dt><dd>@(w.TinggiMinimalCm > 0 ? $"{w.TinggiMinimalCm} cm" : "Tanpa syarat")</dd></div>
+        <div><dt>Status operasional</dt><dd>@Tema.Pil(w.StatusOperasional, kecil: true)</dd></div>
+    </dl>
+    @if (Model.BolehLapor)
+    {
+        <div style="margin-top:1.4rem"><a class="tautan-aksi" href="/laporan/baru?wahana=@w.Id">+ Laporkan kerusakan</a></div>
+    }
+</section>
+
+@if (Model.Alternatif.Count > 0)
+{
+    <section class="app-panel">
+        <header class="app-panel__intro">
+            <div>
+                <p class="eyebrow">FR-05 · Wahana alternatif</p>
+                <h2>Tawarkan ini kepada pengunjung</h2>
+                <p class="app-panel__text">Wahana yang masih Buka; kategori yang sama didahulukan.</p>
+            </div>
+            <a class="tautan-aksi" href="/rekomendasi?asal=@w.Id">Cocokkan dengan tinggi pengunjung →</a>
+        </header>
+        <div class="papan">
+            @foreach (var a in Model.Alternatif)
+            {
+                <a class="papan__kartu" href="/wahana/@a.Wahana.Id" data-status="Buka">
+                    <div class="papan__kepala">
+                        <span class="papan__ikon">@Tema.IkonWahana(a.Wahana.Id, a.Wahana.Kategori)</span>
+                        <span><span class="papan__id">@a.Wahana.Id · @a.Wahana.Kategori@(a.KategoriSama ? " · kategori sama" : "")</span><span class="papan__nama" style="display:block">@a.Wahana.Nama</span></span>
+                    </div>
+                    <div class="papan__meta"><span>Tinggi min. <b>@(a.Wahana.TinggiMinimalCm > 0 ? $"{a.Wahana.TinggiMinimalCm} cm" : "bebas")</b></span></div>
+                </a>
+            }
+        </div>
+    </section>
+}
+
+<section class="app-panel">
+    <header class="app-panel__intro"><div><p class="eyebrow">Riwayat</p><h2>Laporan kerusakan terakhir</h2></div></header>
+    <partial name="_TabelLaporan" model="Model.Laporan" />
+</section>
+
+<section class="app-panel">
+    <header class="app-panel__intro"><div><p class="eyebrow">Riwayat</p><h2>10 inspeksi terakhir</h2></div></header>
+    <div class="tabel-gulir">
+        <table class="tabel-raja">
+            <thead><tr><th>ID</th><th>Tanggal</th><th>Operator</th><th>Hasil</th><th>Selesai</th></tr></thead>
+            <tbody>
+                @foreach (var i in Model.Inspeksi)
+                {
+                    <tr>
+                        <td><a href="/inspeksi/@i.Id">@i.Id</a></td>
+                        <td>@Waktu.Tanggal(i.Tanggal)</td>
+                        <td>@i.Operator.Nama</td>
+                        <td>@Tema.Pil(i.Hasil, kecil: true)</td>
+                        <td class="angka">@Waktu.Jam(i.JamSelesai)@(i.TepatWaktu ? "" : " · terlambat")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

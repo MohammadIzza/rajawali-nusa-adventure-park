@@ -1,0 +1,34 @@
+@model List<WahanaPapan>
+@{
+    ViewData["Title"] = "Status wahana";
+    var kat = ViewBag.Kategori as string;
+    string[] kategori = ["Ekstrem", "Keluarga", "Anak", "Air"];
+}
+<partial name="_Kepala" model="(KepalaHalaman)ViewBag.Kepala" />
+
+<section class="app-panel app-panel--plain" data-segarkan>
+    <header class="app-panel__intro">
+        <div>
+            <p class="eyebrow">FR-03 · Papan status wahana</p>
+            <h2>@(kat is null ? "Seluruh wahana" : $"Kategori {kat}")</h2>
+        </div>
+        <nav class="filter-pil" aria-label="Saring kategori">
+            <a href="/wahana" aria-current="@(kat is null ? "true" : "false")">Semua</a>
+            @foreach (var k in kategori)
+            {
+                <a href="/wahana?kategori=@k" aria-current="@(kat == k ? "true" : "false")">@k</a>
+            }
+        </nav>
+    </header>
+    <div class="papan">
+        @foreach (var p in Model)
+        {
+            <partial name="_KartuWahana" model="p" />
+        }
+    </div>
+    <div class="legenda">
+        <span><i style="background:var(--color-brand-4)"></i>Buka — lolos inspeksi, tidak ada laporan terbuka</span>
+        <span><i style="background:var(--color-brand-2)"></i>Tutup sementara — inspeksi Tidak Layak / laporan menunggu teknisi</span>
+        <span><i style="background:var(--color-brand-1)"></i>Dalam perbaikan — teknisi sedang menangani</span>
+    </div>
+</section>

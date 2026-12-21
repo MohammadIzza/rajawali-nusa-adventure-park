@@ -1,0 +1,20 @@
+@model WahanaPapan
+@{ var w = Model.W; }
+<a href="/wahana/@w.Id" class="papan__kartu" data-status="@w.StatusOperasional">
+    <div class="papan__kepala">
+        <span class="papan__ikon">@Tema.IkonWahana(w.Id, w.Kategori)</span>
+        <span style="min-width:0">
+            <span class="papan__id">@w.Id · @w.Kategori</span>
+            <span class="papan__nama" style="display:block">@w.Nama</span>
+        </span>
+    </div>
+    <div class="papan__meta">
+        <span><b>@w.KapasitasPerPutaran</b> org/putaran</span>
+        <span>Tinggi min. <b>@(w.TinggiMinimalCm > 0 ? $"{w.TinggiMinimalCm} cm" : "bebas")</b></span>
+        <span>Inspeksi: <b style="@(Model.InspeksiHariIni == "Tidak Layak" ? "color:var(--danger)" : "")">@(Model.InspeksiHariIni ?? "belum")</b></span>
+    </div>
+    <div class="papan__kaki">
+        @Tema.Pil(w.StatusOperasional, kecil: true)
+        <span class="papan__sejak">@(w.StatusOperasional == StatusWahana.Buka ? "" : $"sejak {Waktu.Relatif(w.StatusSejak)}")</span>
+    </div>
+</a>
