@@ -1,54 +1,48 @@
 @model BerandaVm
 @{
-    ViewData["Title"] = "Beranda";
+    ViewData["Title"] = "Dashboard";
+    ViewData["Crumb"] = "Antrean Perbaikan";
 }
 <partial name="_Kepala" model="Model.Kepala" />
 
-<section class="app-panel app-panel--plain">
-    <header class="app-panel__intro">
-        <div>
-            <p class="eyebrow">Antrean perbaikan</p>
-            <h2>Laporan yang menunggu dan sedang Anda tangani</h2>
-            <p class="app-panel__text">Diurutkan: Dilaporkan lebih dulu, lalu tingkat Berat → Ringan, lalu yang terbaru.</p>
-        </div>
-        <a class="tautan-aksi" href="/laporan?status=saya">Riwayat saya →</a>
-    </header>
-    @if (Model.Laporan.Count == 0)
-    {
-        <div class="sorot" data-nada="hijau"><span class="sorot__ikon">✓</span><div><b>Tidak ada antrean.</b> Semua laporan sudah ditangani.</div></div>
-    }
-    else
-    {
-        <div class="papan">
+<div class="card card-custom gutter-b">
+    <div class="card-header border-0 pt-5">
+        <h3 class="card-title align-items-start flex-column">
+            <span class="card-label font-weight-bolder text-dark">Antrean Perbaikan</span>
+            <span class="text-muted mt-3 font-weight-bold font-size-sm">Dilaporkan lebih dulu, lalu tingkat Berat → Ringan, lalu yang terbaru</span>
+        </h3>
+        <div class="card-toolbar"><a href="/laporan?status=saya" class="btn btn-light-primary font-weight-bold btn-sm">Riwayat Saya</a></div>
+    </div>
+    <div class="card-body pt-2">
+        @if (Model.Laporan.Count == 0)
+        {
+            <div class="alert alert-custom alert-light-success mb-0"><div class="alert-icon">@Tema.Ikon("centang", "svg-icon-success", "svg-icon-2x")</div><div class="alert-text"><b>Tidak ada antrean.</b> Semua laporan sudah ditangani.</div></div>
+        }
+        else
+        {
             @foreach (var l in Model.Laporan)
             {
-                <a class="papan__kartu" href="/laporan/@l.Id" data-status="@(l.Status == StatusLaporan.Dilaporkan ? StatusWahana.TutupSementara : StatusWahana.DalamPerbaikan)">
-                    <div class="papan__kepala">
-                        <span class="papan__ikon">@Tema.IkonWahana(l.WahanaId, l.Wahana.Kategori)</span>
-                        <span style="min-width:0">
-                            <span class="papan__id">@l.Id · @l.Sumber</span>
-                            <span class="papan__nama" style="display:block">@l.Wahana.Nama</span>
-                        </span>
+                var w = l.Status == StatusLaporan.Dilaporkan ? "warning" : "info";
+                <div class="d-flex align-items-center bg-light-@w rounded p-5 mb-5">
+                    <div class="symbol symbol-50 symbol-white mr-5 flex-shrink-0"><span class="symbol-label">@Tema.IkonWahana(l.WahanaId, l.Wahana.Kategori, 30)</span></div>
+                    <div class="d-flex flex-column flex-grow-1 mr-2">
+                        <a href="/laporan/@l.Id" class="font-weight-bolder text-dark-75 text-hover-primary font-size-lg mb-1">@l.Wahana.Nama <span class="text-muted font-weight-bold font-size-sm ml-1">@l.Id</span></a>
+                        <span class="text-dark-50 font-weight-bold">@l.Temuan</span>
+                        <span class="text-muted font-size-sm mt-1">@l.Sumber · @Waktu.Relatif(l.DibuatAt)</span>
                     </div>
-                    <p style="margin:0;font-size:.85rem;color:var(--color-black)">@l.Temuan</p>
-                    <div class="papan__kaki">
-                        <span style="display:flex;gap:.35rem">@Tema.Pil(l.Status, kecil: true) @Tema.Pil(l.Tingkat, kecil: true)</span>
-                        <span class="papan__sejak">@Waktu.Relatif(l.DibuatAt)</span>
+                    <div class="d-flex flex-column align-items-end">
+                        <div class="mb-2">@Tema.Pil(l.Tingkat, kecil: true) @Tema.Pil(l.Status, kecil: true)</div>
+                        <a href="/laporan/@l.Id" class="btn btn-sm btn-@w font-weight-bolder">@(l.Status == StatusLaporan.Dilaporkan ? "Ambil" : "Lanjutkan")</a>
                     </div>
-                </a>
+                </div>
             }
-        </div>
-    }
-</section>
-
-<section class="app-panel">
-    <header class="app-panel__intro">
-        <div><p class="eyebrow">Papan status</p><h2>Seluruh wahana</h2></div>
-    </header>
-    <div class="papan">
-        @foreach (var p in Model.Papan.Where(p => p.W.StatusOperasional != StatusWahana.Buka).Concat(Model.Papan.Where(p => p.W.StatusOperasional == StatusWahana.Buka)))
-        {
-            <partial name="_KartuWahana" model="p" />
         }
     </div>
-</section>
+</div>
+
+<div class="card card-custom gutter-b">
+    <div class="card-header border-0 pt-5"><h3 class="card-title"><span class="card-label font-weight-bolder text-dark">Papan Status Wahana</span></h3></div>
+    <div class="card-body bg-light rounded-bottom"><div class="row">
+        @foreach (var p in Model.Papan.OrderBy(p => p.W.StatusOperasional == StatusWahana.Buka)) { <partial name="_KartuWahana" model="p" /> }
+    </div></div>
+</div>

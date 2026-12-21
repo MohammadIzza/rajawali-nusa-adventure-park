@@ -1,33 +1,67 @@
 @model BerandaVm
 @{
-    ViewData["Title"] = "Beranda";
+    ViewData["Title"] = "Dashboard";
+    ViewData["Crumb"] = "Pantauan Operasional";
+    var buka = Model.Papan.Count(p => p.W.StatusOperasional == StatusWahana.Buka);
+    var tutup = Model.Papan.Count(p => p.W.StatusOperasional == StatusWahana.TutupSementara);
+    var perbaikan = Model.Papan.Count(p => p.W.StatusOperasional == StatusWahana.DalamPerbaikan);
 }
 <partial name="_Kepala" model="Model.Kepala" />
 
-<section class="app-panel app-panel--plain" data-segarkan>
-    <header class="app-panel__intro">
-        <div>
-            <p class="eyebrow">Papan status wahana</p>
-            <h2>Kondisi 12 wahana saat ini</h2>
-            <p class="app-panel__text">Status turun otomatis dari inspeksi harian dan laporan kerusakan.</p>
+<div class="row">
+    <div class="col-xl-4">
+        <div class="card card-custom card-stretch gutter-b">
+            <div class="card-header border-0 pt-5"><h3 class="card-title align-items-start flex-column"><span class="card-label font-weight-bolder text-dark">Komposisi Status</span>
+                <span class="text-muted mt-3 font-weight-bold font-size-sm">12 wahana saat ini</span></h3></div>
+            <div class="card-body pt-0"><div id="grafik_status"></div></div>
         </div>
-        <a class="tautan-aksi" href="/pemantauan">Pemantauan lengkap →</a>
-    </header>
-    <div class="papan">
-        @foreach (var p in Model.Papan)
-        {
-            <partial name="_KartuWahana" model="p" />
-        }
     </div>
-</section>
-
-<section class="app-panel">
-    <header class="app-panel__intro">
-        <div>
-            <p class="eyebrow">Perlu perhatian</p>
-            <h2>Laporan kerusakan terbuka</h2>
+    <div class="col-xl-8">
+        <div class="card card-custom card-stretch gutter-b">
+            <div class="card-header border-0 pt-5"><h3 class="card-title align-items-start flex-column"><span class="card-label font-weight-bolder text-dark">Wahana Tidak Beroperasi</span>
+                <span class="text-muted mt-3 font-weight-bold font-size-sm">Tutup sementara atau sedang diperbaiki</span></h3></div>
+            <div class="card-body pt-2">
+                @if (tutup + perbaikan == 0)
+                {
+                    <div class="alert alert-custom alert-light-success mb-0"><div class="alert-icon">@Tema.Ikon("centang", "svg-icon-success", "svg-icon-2x")</div><div class="alert-text"><b>Semua wahana beroperasi.</b></div></div>
+                }
+                @foreach (var p in Model.Papan.Where(p => p.W.StatusOperasional != StatusWahana.Buka))
+                {
+                    var w = Tema.Warna(p.W.StatusOperasional);
+                    <div class="d-flex align-items-center bg-light-@w rounded p-5 mb-5">
+                        <div class="symbol symbol-50 symbol-white mr-5 flex-shrink-0"><span class="symbol-label">@Tema.IkonWahana(p.W.Id, p.W.Kategori, 30)</span></div>
+                        <div class="d-flex flex-column flex-grow-1 mr-2">
+                            <a href="/wahana/@p.W.Id" class="font-weight-bolder text-dark-75 text-hover-primary font-size-lg">@p.W.Nama</a>
+                            <span class="text-muted font-weight-bold">sejak @Waktu.Jam(p.W.StatusSejak) (@Waktu.Relatif(p.W.StatusSejak)) · @p.LaporanTerbuka laporan terbuka</span>
+                        </div>
+                        @Tema.Pil(p.W.StatusOperasional, kecil: true)
+                    </div>
+                }
+            </div>
         </div>
-        <a class="tautan-aksi" href="/laporan">Semua laporan →</a>
-    </header>
-    <partial name="_TabelLaporan" model="Model.Laporan" />
-</section>
+    </div>
+</div>
+
+<div class="card card-custom gutter-b">
+    <div class="card-header border-0 pt-5">
+        <h3 class="card-title align-items-start flex-column"><span class="card-label font-weight-bolder text-dark">Laporan Kerusakan Terbuka</span>
+            <span class="text-muted mt-3 font-weight-bold font-size-sm">Perlu perhatian</span></h3>
+        <div class="card-toolbar"><a href="/laporan" class="btn btn-light-primary font-weight-bold btn-sm">Semua Laporan</a></div>
+    </div>
+    <div class="card-body pt-0 pb-3"><partial name="_TabelLaporan" model="Model.Laporan" /></div>
+</div>
+
+<div class="card card-custom gutter-b" data-segarkan>
+    <div class="card-header border-0 pt-5">
+        <h3 class="card-title align-items-start flex-column"><span class="card-label font-weight-bolder text-dark">Papan Status Wahana</span>
+            <span class="text-muted mt-3 font-weight-bold font-size-sm">Turun otomatis dari inspeksi harian dan laporan kerusakan</span></h3>
+        <div class="card-toolbar"><a href="/pemantauan" class="btn btn-primary font-weight-bolder btn-sm">Pemantauan Lengkap</a></div>
+    </div>
+    <div class="card-body bg-light rounded-bottom"><div class="row">
+        @foreach (var p in Model.Papan) { <partial name="_KartuWahana" model="p" /> }
+    </div></div>
+</div>
+
+@section Scripts {
+    <script type="application/json" data-grafik>@Html.Raw(System.Text.Json.JsonSerializer.Serialize(new { target = "grafik_status", jenis = "donat", label = new[] { "Buka", "Tutup Sementara", "Dalam Perbaikan" }, nilai = new[] { buka, tutup, perbaikan } }))</script>
+}

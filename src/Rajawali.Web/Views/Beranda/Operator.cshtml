@@ -1,70 +1,70 @@
 @model BerandaVm
 @{
-    ViewData["Title"] = "Beranda";
+    ViewData["Title"] = "Dashboard";
+    ViewData["Crumb"] = "Inspeksi & Laporan Saya";
     var s = Model.WahanaSaya;
 }
 <partial name="_Kepala" model="Model.Kepala" />
 
 @if (s is not null)
 {
-    <section class="app-panel app-panel--plain">
-        <header class="app-panel__intro">
-            <div>
-                <p class="eyebrow">Wahana tanggungan Anda</p>
-                <h2>@s.W.Nama</h2>
-                <p class="app-panel__text">@s.W.Deskripsi</p>
-            </div>
-        </header>
-        @if (s.InspeksiHariIni is null)
-        {
-            <div class="sorot" data-nada="kuning">
-                <span class="sorot__ikon" aria-hidden="true">⏱</span>
+    <div class="card card-custom gutter-b">
+        <div class="card-header border-0 pt-5">
+            <h3 class="card-title align-items-start flex-column">
+                <span class="card-label font-weight-bolder text-dark">Wahana Tanggungan Anda</span>
+                <span class="text-muted mt-3 font-weight-bold font-size-sm">@s.W.Id · @s.W.Kategori · kapasitas @s.W.KapasitasPerPutaran orang/putaran</span>
+            </h3>
+            <div class="card-toolbar">@Tema.Pil(s.W.StatusOperasional)</div>
+        </div>
+        <div class="card-body pt-2">
+            <div class="d-flex align-items-center mb-6">
+                <div class="symbol symbol-70 symbol-light-primary mr-5 flex-shrink-0"><span class="symbol-label">@Tema.IkonWahana(s.W.Id, s.W.Kategori, 44)</span></div>
                 <div>
-                    <b>Inspeksi hari ini belum diisi.</b> Selesaikan checklist 5 item sebelum pukul 08.30 @Waktu.Singkatan.
-                    <div style="margin-top:.8rem"><a class="tautan-aksi tautan-aksi--utama" href="/inspeksi?wahana=@s.W.Id#form">Mulai inspeksi @s.W.Nama →</a></div>
+                    <span class="text-dark-75 font-weight-bolder font-size-h4">@s.W.Nama</span>
+                    <div class="text-muted font-weight-bold">@s.W.Deskripsi</div>
                 </div>
             </div>
-        }
-        else
-        {
-            <div class="sorot" data-nada="@(s.InspeksiHariIni == "Layak" ? "hijau" : "oranye")">
-                <span class="sorot__ikon" aria-hidden="true">@(s.InspeksiHariIni == "Layak" ? "✓" : "!")</span>
-                <div>
-                    Inspeksi hari ini selesai pukul <b>@Waktu.Jam(s.InspeksiJam)</b> dengan hasil <b>@s.InspeksiHariIni</b>.
-                    Status wahana kini @Tema.Pil(s.W.StatusOperasional, kecil: true).
-                    <div style="margin-top:.8rem;display:flex;gap:.5rem;flex-wrap:wrap">
-                        <a class="tautan-aksi" href="/laporan/baru?wahana=@s.W.Id">Laporkan kerusakan saat operasi</a>
-                        <a class="tautan-aksi" href="/inspeksi?wahana=@s.W.Id#form">Inspeksi ulang</a>
+            @if (s.InspeksiHariIni is null)
+            {
+                <div class="alert alert-custom alert-light-warning mb-0" role="alert">
+                    <div class="alert-icon">@Tema.Ikon("jam", "svg-icon-warning", "svg-icon-2x")</div>
+                    <div class="alert-text"><b>Inspeksi hari ini belum diisi.</b> Selesaikan checklist 5 item sebelum pukul 08.30 @Waktu.Singkatan.</div>
+                    <div class="ml-auto pl-4 flex-shrink-0"><a class="btn btn-warning font-weight-bolder" href="/inspeksi?wahana=@s.W.Id#form">Mulai Inspeksi</a></div>
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-custom alert-light-@(s.InspeksiHariIni == "Layak" ? "success" : "danger") mb-0" role="alert">
+                    <div class="alert-icon">@Tema.Ikon(s.InspeksiHariIni == "Layak" ? "centang" : "silang", $"svg-icon-{(s.InspeksiHariIni == "Layak" ? "success" : "danger")}", "svg-icon-2x")</div>
+                    <div class="alert-text">Inspeksi hari ini selesai pukul <b>@Waktu.Jam(s.InspeksiJam)</b> dengan hasil <b>@s.InspeksiHariIni</b>.</div>
+                    <div class="ml-auto pl-4 d-flex flex-shrink-0">
+                        <a class="btn btn-light-primary font-weight-bold mr-2" href="/laporan/baru?wahana=@s.W.Id">Laporkan Kerusakan</a>
+                        <a class="btn btn-light font-weight-bold" href="/inspeksi?wahana=@s.W.Id#form">Inspeksi Ulang</a>
                     </div>
                 </div>
-            </div>
-        }
-    </section>
+            }
+        </div>
+    </div>
 }
 
-<section class="app-panel">
-    <header class="app-panel__intro">
-        <div>
-            <p class="eyebrow">Laporan saya</p>
-            <h2>Kerusakan yang pernah saya laporkan</h2>
-        </div>
-        <a class="tautan-aksi" href="/laporan/baru">+ Laporan baru</a>
-    </header>
-    <partial name="_TabelLaporan" model="Model.Laporan" />
-</section>
-
-<section class="app-panel">
-    <header class="app-panel__intro">
-        <div>
-            <p class="eyebrow">Papan status</p>
-            <h2>Seluruh wahana</h2>
-        </div>
-        <a class="tautan-aksi" href="/wahana">Lihat detail →</a>
-    </header>
-    <div class="papan">
-        @foreach (var p in Model.Papan)
-        {
-            <partial name="_KartuWahana" model="p" />
-        }
+<div class="card card-custom gutter-b">
+    <div class="card-header border-0 py-5">
+        <h3 class="card-title align-items-start flex-column">
+            <span class="card-label font-weight-bolder text-dark">Laporan Saya</span>
+            <span class="text-muted mt-3 font-weight-bold font-size-sm">Kerusakan yang pernah Anda laporkan</span>
+        </h3>
+        <div class="card-toolbar"><a href="/laporan/baru" class="btn btn-primary font-weight-bolder font-size-sm"><i class="flaticon2-plus icon-sm"></i> Laporan Baru</a></div>
     </div>
-</section>
+    <div class="card-body pt-0 pb-3"><partial name="_TabelLaporan" model="Model.Laporan" /></div>
+</div>
+
+<div class="card card-custom gutter-b">
+    <div class="card-header border-0 pt-5">
+        <h3 class="card-title align-items-start flex-column"><span class="card-label font-weight-bolder text-dark">Papan Status Wahana</span>
+            <span class="text-muted mt-3 font-weight-bold font-size-sm">Kondisi seluruh wahana saat ini</span></h3>
+        <div class="card-toolbar"><a href="/wahana" class="btn btn-light-primary font-weight-bold btn-sm">Lihat Semua</a></div>
+    </div>
+    <div class="card-body bg-light rounded-bottom"><div class="row">
+        @foreach (var p in Model.Papan) { <partial name="_KartuWahana" model="p" /> }
+    </div></div>
+</div>
