@@ -1,0 +1,134 @@
+@model PemantauanVm
+@{
+    ViewData["Title"] = "Pemantauan";
+    var maksRusak = Math.Max(1, Model.Kerusakan.Max(k => k.Jumlah));
+    var maksJam = Math.Max(1m, Model.Kerusakan.Max(k => k.TotalJam));
+    var maksPengunjung = Math.Max(1, Model.Harian.Count == 0 ? 1 : Model.Harian.Max(h => h.JumlahPengunjung));
+    var maksTutup = Math.Max(1, Model.Harian.Count == 0 ? 1 : Model.Harian.Max(h => h.WahanaSempatTutup));
+    var warnaKat = new Dictionary<string, string> { ["Ekstrem"] = "var(--color-brand-3)", ["Keluarga"] = "var(--color-brand-5)", ["Anak"] = "var(--color-brand-2)", ["Air"] = "var(--color-brand-7)" };
+}
+<partial name="_Kepala" model="Model.Kepala" />
+
+<section class="app-panel app-panel--plain">
+    <header class="app-panel__intro">
+        <div>
+            <p class="eyebrow">Wahana yang sering rusak</p>
+            <h2>Jumlah laporan kerusakan · 30 hari</h2>
+            <p class="app-panel__text">Warna batang mengikuti kategori; angka kanan = jumlah laporan.</p>
+        </div>
+    </header>
+    <div class="batang">
+        @foreach (var (k, i) in Model.Kerusakan.Select((k, i) => (k, i)))
+        {
+            <div class="batang__baris">
+                <a class="batang__nama" href="/wahana/@k.Id" style="color:inherit;text-decoration:none">@k.Nama</a>
+                <div class="batang__jalur"><div class="batang__isi" style="width:@((100.0 * k.Jumlah / maksRusak).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture))%;--warna:@warnaKat.GetValueOrDefault(k.Kategori);animation-delay:@(i * 50)ms"></div></div>
+                <span class="batang__nilai">@k.Jumlah</span>
+            </div>
+        }
+    </div>
+    <div class="legenda">
+        @foreach (var (n, c) in warnaKat) { <span><i style="background:@c"></i>@n</span> }
+    </div>
+</section>
+
+<section class="app-panel">
+    <header class="app-panel__intro">
+        <div>
+            <p class="eyebrow">Downtime</p>
+            <h2>Total jam wahana tertutup · 30 hari</h2>
+        </div>
+    </header>
+    <div class="batang">
+        @foreach (var (k, i) in Model.Kerusakan.OrderByDescending(k => k.TotalJam).Select((k, i) => (k, i)))
+        {
+            <div class="batang__baris">
+                <span class="batang__nama">@k.Nama</span>
+                <div class="batang__jalur"><div class="batang__isi" style="width:@((100m * k.TotalJam / maksJam).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture))%;--warna:var(--color-brand-1);animation-delay:@(i * 50)ms"></div></div>
+                <span class="batang__nilai">@Waktu.Durasi(k.TotalJam)</span>
+            </div>
+        }
+    </div>
+</section>
+
+<section class="app-panel">
+    <header class="app-panel__intro">
+        <div>
+            <p class="eyebrow">Pengunjung harian</p>
+            <h2>Pengunjung & wahana yang sempat tutup · 14 hari</h2>
+            <p class="app-panel__text">Batang = jumlah pengunjung (biru tua bila ada wahana yang sempat tutup); titik oranye = jumlah wahana yang sempat tutup.</p>
+        </div>
+    </header>
+    <div class="kolom-harian" role="img" aria-label="Grafik pengunjung harian 14 hari">
+        @foreach (var (h, i) in Model.Harian.Select((h, i) => (h, i)))
+        {
+            var tinggi = 100.0 * h.JumlahPengunjung / maksPengunjung;
+            <div class="kolom-harian__kol" title="@Waktu.Tanggal(h.Tanggal): @Waktu.Angka(h.JumlahPengunjung) pengunjung, @h.WahanaSempatTutup wahana sempat tutup">
+                <div class="kolom-harian__isi" data-tutup="@(h.WahanaSempatTutup > 0 ? "true" : "false")" style="height:@tinggi.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture)%;animation-delay:@(i * 40)ms"></div>
+                @if (h.WahanaSempatTutup > 0)
+                {
+                    <span class="kolom-harian__titik" style="bottom:calc(@((100.0 * h.WahanaSempatTutup / maksTutup * .85).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture))% - .25rem)"></span>
+                }
+            </div>
+        }
+    </div>
+    <div class="kolom-harian__label" aria-hidden="true">
+        @foreach (var h in Model.Harian) { <span>@Waktu.Tanggal(h.Tanggal, "d/M")</span> }
+    </div>
+    <div class="tabel-gulir" style="margin-top:1.4rem">
+        <table class="tabel-raja">
+            <thead><tr><th>Tanggal</th><th>Pengunjung_Harian</th><th>Wahana_Sempat_Tutup</th></tr></thead>
+            <tbody>
+                @foreach (var h in Enumerable.Reverse(Model.Harian).Take(7))
+                {
+                    <tr><td>@Waktu.Tanggal(h.Tanggal, "ddd, d MMM")</td><td class="angka">@Waktu.Angka(h.JumlahPengunjung)</td><td class="angka">@h.WahanaSempatTutup</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="app-panel">
+    <header class="app-panel__intro">
+        <div>
+            <p class="eyebrow">Rekap mingguan · BIA</p>
+            <h2>Empat minggu terakhir</h2>
+        </div>
+    </header>
+    <div class="tabel-gulir">
+        <table class="tabel-raja">
+            <thead><tr><th>Minggu mulai</th><th>Laporan</th><th>Selesai</th><th>Rata-rata tutup</th><th>Inspeksi</th><th>Tepat waktu</th></tr></thead>
+            <tbody>
+                @foreach (var m in Model.Mingguan)
+                {
+                    <tr>
+                        <td>@Waktu.Tanggal(m.Minggu)</td>
+                        <td class="angka">@m.Laporan</td>
+                        <td class="angka">@m.Selesai</td>
+                        <td class="angka">@Waktu.Durasi(m.RataJam)</td>
+                        <td class="angka">@m.Inspeksi</td>
+                        <td class="angka">@(m.TepatPersen is null ? "—" : $"{m.TepatPersen}%")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="app-panel">
+    <header class="app-panel__intro">
+        <div><p class="eyebrow">Kepatuhan hari ini</p><h2>Inspeksi @Waktu.Tanggal(Waktu.HariIni)</h2></div>
+        <a class="tautan-aksi" href="/inspeksi">Detail inspeksi →</a>
+    </header>
+    <div style="display:flex;flex-wrap:wrap;gap:.5rem">
+        @foreach (var p in Model.Papan)
+        {
+            var i = Model.InspeksiHariIni.Where(x => x.WahanaId == p.W.Id).OrderByDescending(x => x.JamSelesai).FirstOrDefault();
+            <span class="tautan-aksi" style="cursor:default">
+                @Tema.IkonWahana(p.W.Id, p.W.Kategori, 20) @p.W.Nama ·
+                @if (i is null) { <span class="status-pill status-pill--kecil" data-status="Dilaporkan">belum</span> }
+                else { @Tema.Pil(i.Hasil, kecil: true) <span class="redup">@Waktu.Jam(i.JamSelesai)@(i.TepatWaktu ? "" : "!")</span> }
+            </span>
+        }
+    </div>
+</section>
