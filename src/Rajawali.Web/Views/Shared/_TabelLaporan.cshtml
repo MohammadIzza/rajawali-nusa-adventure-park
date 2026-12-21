@@ -1,0 +1,29 @@
+@model IEnumerable<LaporanKerusakan>
+@if (!Model.Any())
+{
+    <p class="app-empty">Tidak ada laporan di sini.</p>
+}
+else
+{
+    <div class="tabel-gulir">
+        <table class="tabel-raja">
+            <thead>
+                <tr><th>Laporan</th><th>Wahana</th><th>Tingkat</th><th>Status</th><th>Teknisi</th><th>Dibuat</th><th>Durasi tutup</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var l in Model)
+                {
+                    <tr>
+                        <td><a href="/laporan/@l.Id">@l.Id</a><br /><span class="redup" style="font-size:.78rem">@l.Sumber</span></td>
+                        <td><b>@l.Wahana.Nama</b><br /><span class="redup" style="font-size:.78rem">@(l.Temuan.Length > 70 ? l.Temuan[..70] + "…" : l.Temuan)</span></td>
+                        <td>@Tema.Pil(l.Tingkat, kecil: true)</td>
+                        <td>@Tema.Pil(l.Status, kecil: true)</td>
+                        <td>@(l.Teknisi?.Nama ?? "—")</td>
+                        <td class="angka">@Waktu.TanggalJam(l.DibuatAt)</td>
+                        <td class="angka">@(l.DurasiTutupJam is null ? Waktu.Relatif(l.DibuatAt).Replace(" lalu", "") + " (berjalan)" : Waktu.Durasi(l.DurasiTutupJam))</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

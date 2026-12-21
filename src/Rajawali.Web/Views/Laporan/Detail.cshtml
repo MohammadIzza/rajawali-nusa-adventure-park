@@ -1,0 +1,103 @@
+@model LaporanDetailVm
+@{
+    var l = Model.L;
+    ViewData["Title"] = l.Id;
+    var berikut = Aturan.StatusBerikutnya(l.Status);
+    var u = Model.U;
+    var bolehUbah = berikut is not null && (u.Peran == Peran.Admin || (u.Peran == Peran.Teknisi && (l.TeknisiId is null || l.TeknisiId == u.Id)));
+    string[] langkah = [StatusLaporan.Dilaporkan, StatusLaporan.DalamPerbaikan, StatusLaporan.Selesai];
+    var posisi = Array.IndexOf(langkah, l.Status);
+    var waktuLangkah = new DateTime?[] { l.DibuatAt, l.MulaiPerbaikanAt, l.SelesaiAt };
+    var kepala = new KepalaHalaman(l.Id, l.Temuan,
+    [
+        new("Wahana", l.Wahana.Nama, $"{l.WahanaId} · {l.Wahana.Kategori}", "biru"),
+        new("Tingkat", l.Tingkat, l.Sumber, l.Tingkat == "Berat" ? "merah" : l.Tingkat == "Sedang" ? "oranye" : "kuning"),
+        new("Durasi tutup", l.DurasiTutupJam is null ? Waktu.Relatif(l.DibuatAt).Replace(" lalu", "") : Waktu.Durasi(l.DurasiTutupJam),
+            l.DurasiTutupJam is null ? "masih berjalan" : "sampai selesai diperbaiki", "hijau"),
+    ]);
+}
+<partial name="_Kepala" model="kepala" />
+
+<section class="app-panel app-panel--plain">
+    <ol class="langkah" aria-label="Status laporan">
+        @for (var i = 0; i < langkah.Length; i++)
+        {
+            <li data-aktif="@(i == posisi ? "true" : "false")" data-lewat="@(i < posisi ? "true" : "false")" aria-current="@(i == posisi ? "step" : null)">
+                <b>@(i + 1). @langkah[i]</b>
+                @(waktuLangkah[i] is null ? "—" : Waktu.TanggalJam(waktuLangkah[i]))
+            </li>
+        }
+    </ol>
+</section>
+
+<div style="display:grid;gap:2rem;grid-template-columns:repeat(auto-fit,minmax(20rem,1fr));align-items:start">
+    <section class="app-panel app-panel--plain">
+        <header class="app-panel__intro"><div><p class="eyebrow">Rincian</p><h2>Data laporan</h2></div></header>
+        <dl class="rincian">
+            <div><dt>ID laporan</dt><dd>@l.Id</dd></div>
+            <div><dt>Status</dt><dd>@Tema.Pil(l.Status, kecil: true)</dd></div>
+            <div><dt>Wahana</dt><dd><a href="/wahana/@l.WahanaId" style="color:var(--color-brand-3)">@l.Wahana.Nama</a></dd></div>
+            <div><dt>Status wahana</dt><dd>@Tema.Pil(l.Wahana.StatusOperasional, kecil: true)</dd></div>
+            <div><dt>Sumber</dt><dd>@l.Sumber</dd></div>
+            <div><dt>Inspeksi</dt><dd>@if (l.InspeksiId is null) { <text>—</text> } else { <a href="/inspeksi/@l.InspeksiId" style="color:var(--color-brand-3)">@l.InspeksiId</a> }</dd></div>
+            <div><dt>Pelapor</dt><dd>@l.Pelapor.Nama (@l.PelaporId)</dd></div>
+            <div><dt>Teknisi</dt><dd>@(l.Teknisi is null ? "—" : $"{l.Teknisi.Nama} ({l.TeknisiId})")</dd></div>
+            <div><dt>Durasi tutup</dt><dd>@Waktu.Durasi(l.DurasiTutupJam)</dd></div>
+        </dl>
+        @if (l.CatatanPerbaikan.Length > 0)
+        {
+            <div class="sorot" data-nada="hijau" style="margin-top:1.2rem"><span class="sorot__ikon">🔧</span><div><b>Tindakan perbaikan:</b> @l.CatatanPerbaikan</div></div>
+        }
+
+        @if (bolehUbah)
+        {
+            <form method="post" action="/laporan/@l.Id/status" class="form" style="margin-top:1.6rem;display:grid;gap:1rem;border-top:3px solid var(--color-black);padding-top:1.2rem">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="ke" value="@berikut" />
+                <p class="eyebrow" style="margin:0">Perbarui status → @berikut</p>
+                @if (berikut == StatusLaporan.DalamPerbaikan && u.Peran == Peran.Admin)
+                {
+                    <div class="form__row">
+                        <label class="t-t-sm" for="teknisiId">Tugaskan teknisi</label>
+                        <select id="teknisiId" name="teknisiId" class="form__control" required>
+                            @foreach (var t in Model.Teknisi) { <option value="@t.Id">@t.Id · @t.Nama</option> }
+                        </select>
+                    </div>
+                }
+                <div class="form__row">
+                    <label class="t-t-sm" for="catatan">@(berikut == StatusLaporan.Selesai ? "Tindakan perbaikan (wajib)" : "Catatan (opsional)")</label>
+                    <textarea id="catatan" name="catatan" class="form__control" rows="3" maxlength="1000" required="@(berikut == StatusLaporan.Selesai)"
+                              placeholder="@(berikut == StatusLaporan.Selesai ? "mis. Kampas rem diganti, uji tanpa penumpang 3 putaran lolos." : "mis. Menuju lokasi membawa kampas rem cadangan.")"></textarea>
+                </div>
+                @if (Model.Galat is not null)
+                {
+                    <p role="alert" class="galat-form">@Model.Galat</p>
+                }
+                <div class="form__action">@Tema.Tombol(berikut == StatusLaporan.Selesai ? "Tandai Selesai · buka wahana" : "Ambil & mulai perbaikan", proses: "Menyimpan…")</div>
+            </form>
+        }
+        else if (Model.Galat is not null)
+        {
+            <p role="alert" class="galat-form" style="margin-top:1rem">@Model.Galat</p>
+        }
+    </section>
+
+    <section class="app-panel app-panel--plain">
+        <header class="app-panel__intro"><div><p class="eyebrow">Linimasa</p><h2>Riwayat penanganan</h2></div></header>
+        <ol class="linimasa">
+            @foreach (var r in l.Riwayat)
+            {
+                <li data-status="@r.Status">
+                    <b>@r.Status</b>
+                    <small>@Waktu.TanggalJam(r.At) · @r.Oleh.Nama (@r.OlehId)</small>
+                    @if (r.Catatan.Length > 0) { <p>@r.Catatan</p> }
+                </li>
+            }
+        </ol>
+    </section>
+</div>
+
+<div style="display:flex;gap:.5rem;flex-wrap:wrap">
+    <a class="tautan-aksi" href="/laporan">← Daftar laporan</a>
+    <a class="tautan-aksi" href="/wahana/@l.WahanaId">Detail @l.Wahana.Nama</a>
+</div>

@@ -1,0 +1,72 @@
+@model LaporanFormVm
+@{
+    ViewData["Title"] = "Laporan kerusakan baru";
+    string[] sumber = ["Inspeksi Harian", "Laporan Operator", "Keluhan Pengunjung"];
+    (string Nama, string Bantu)[] tingkat = [("Ringan", "Tidak membahayakan; perbaikan cepat."), ("Sedang", "Perlu perbaikan sebelum beroperasi lagi."), ("Berat", "Membahayakan penumpang; tangani segera.")];
+}
+<header class="page-intro">
+    <div class="summary">
+        <div class="summary__card summary__card--intro" style="background-color:var(--color-black)">
+            <h1 class="page-intro__title">Laporan kerusakan baru</h1>
+            <p class="page-intro__text">Wahana langsung ditutup sementara, teknisi dan petugas loket menerima pemberitahuan.</p>
+        </div>
+    </div>
+</header>
+
+<section class="app-panel app-panel--plain">
+    @if (Model.Inspeksi is not null)
+    {
+        <div class="sorot" data-nada="oranye" style="margin-bottom:1.4rem">
+            <span class="sorot__ikon">!</span>
+            <div>Dari inspeksi <a href="/inspeksi/@Model.Inspeksi.Id">@Model.Inspeksi.Id</a> — @Model.Inspeksi.Wahana.Nama, hasil <b>@Model.Inspeksi.Hasil</b>
+                (@string.Join(", ", Aturan.ItemGagal(Aturan.ItemDari(Model.Inspeksi))) tidak lolos).</div>
+        </div>
+    }
+    <form method="post" action="/laporan" class="form" style="display:grid;gap:1.3rem;max-width:44rem">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="InspeksiId" value="@Model.InspeksiId" />
+        <div class="form__row">
+            <label class="t-t-sm" for="WahanaId">Wahana</label>
+            <select id="WahanaId" name="WahanaId" class="form__control" required>
+                <option value="">Pilih wahana…</option>
+                @foreach (var w in Model.Wahana)
+                {
+                    <option value="@w.Id" selected="@(w.Id == Model.WahanaId)">@w.Id · @w.Nama (@w.StatusOperasional)</option>
+                }
+            </select>
+        </div>
+        <div class="form__row">
+            <label class="t-t-sm" for="Sumber">Sumber laporan</label>
+            <select id="Sumber" name="Sumber" class="form__control" required>
+                @foreach (var s in sumber)
+                {
+                    <option selected="@(s == Model.Sumber)">@s</option>
+                }
+            </select>
+        </div>
+        <fieldset class="form__row" style="border:0;padding:0;margin:0">
+            <legend class="t-t-sm" style="margin-bottom:.5rem">Tingkat kerusakan</legend>
+            <div class="checklist__pilih" style="flex-wrap:wrap">
+                @foreach (var t in tingkat)
+                {
+                    <input type="radio" id="t_@t.Nama" name="Tingkat" value="@t.Nama" checked="@(t.Nama == Model.Tingkat)" required />
+                    <label for="t_@t.Nama" title="@t.Bantu">@t.Nama</label>
+                }
+            </div>
+            <p class="t-t-sm redup" style="margin-top:.4rem">Ringan: tidak membahayakan · Sedang: perbaiki sebelum beroperasi · Berat: membahayakan penumpang.</p>
+        </fieldset>
+        <div class="form__row">
+            <label class="t-t-sm" for="Temuan">Temuan</label>
+            <textarea id="Temuan" name="Temuan" class="form__control" rows="4" minlength="8" maxlength="1000" required
+                      placeholder="mis. Sistem rem tidak berfungsi, jarak henti lebih panjang dari standar.">@Model.Temuan</textarea>
+        </div>
+        @if (Model.Galat is not null)
+        {
+            <p role="alert" class="galat-form">@Model.Galat</p>
+        }
+        <div class="form__action" style="display:flex;gap:.8rem;align-items:center;flex-wrap:wrap">
+            @Tema.Tombol("Kirim laporan", proses: "Mengirim…")
+            <a class="tautan-aksi" href="/laporan">Batal</a>
+        </div>
+    </form>
+</section>
