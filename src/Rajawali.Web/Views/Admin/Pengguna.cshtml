@@ -19,22 +19,30 @@
     <div class="card-body">
         <div class="table-responsive">
             <table class="table table-head-custom table-head-bg table-vertical-center table-hover">
-                <thead><tr class="text-uppercase"><th class="pl-7">Pengguna</th><th>Peran</th><th>Wahana</th><th>Status</th><th class="text-right pr-7">Aksi</th></tr></thead>
+                <thead><tr class="text-uppercase"><th class="pl-3 pl-md-7">Pengguna</th><th class="d-none d-md-table-cell">Peran</th><th class="d-none d-lg-table-cell">Wahana</th><th>Status</th><th class="text-right pr-3 pr-md-7">Aksi</th></tr></thead>
                 <tbody>
                     @foreach (var u in Model.Data)
                     {
                         var w = warnaPeran.GetValueOrDefault(u.Peran, "dark");
                         <tr>
-                            <td class="pl-7 py-4">
+                            <td class="pl-3 pl-md-7 py-4">
                                 <div class="d-flex align-items-center">
                                     <div class="symbol symbol-40 symbol-light-@w mr-4"><span class="symbol-label font-weight-bolder text-@w">@u.Nama[..1]</span></div>
-                                    <div><span class="text-dark-75 font-weight-bolder d-block font-size-lg">@u.Nama</span><span class="text-muted font-weight-bold">@u.Id</span></div>
+                                    <div class="min-w-0">
+                                        <span class="text-dark-75 font-weight-bolder d-block font-size-lg">@u.Nama</span>
+                                        <span class="text-muted font-weight-bold">@u.Id</span>
+                                        @* Ponsel: peran dan wahana pindah ke bawah nama, kolomnya disembunyikan. *@
+                                        <div class="d-md-none mt-2">
+                                            <span class="label label-inline label-light-@w font-weight-bold">@Peran.Label(u.Peran)</span>
+                                            @if (u.Wahana is not null) { <span class="text-muted font-size-sm font-weight-bold d-block mt-1">@u.Wahana.Nama</span> }
+                                        </div>
+                                    </div>
                                 </div>
                             </td>
-                            <td><span class="label label-inline label-light-@w font-weight-bold">@Peran.Label(u.Peran)</span></td>
-                            <td class="font-weight-bold">@(u.Wahana?.Nama ?? "—")</td>
+                            <td class="d-none d-md-table-cell"><span class="label label-inline label-light-@w font-weight-bold">@Peran.Label(u.Peran)</span></td>
+                            <td class="d-none d-lg-table-cell font-weight-bold">@(u.Wahana?.Nama ?? "—")</td>
                             <td>@Tema.Pil(u.Aktif ? "Aktif" : "Nonaktif", kecil: true)</td>
-                            <td class="text-right pr-7">
+                            <td class="text-right pr-3 pr-md-7">
                                 <button type="button" class="btn btn-sm btn-clean btn-icon" title="Ubah @u.Id" data-toggle="modal" data-target="#modal_@u.Id"><i class="la la-edit icon-lg"></i></button>
                             </td>
                         </tr>
