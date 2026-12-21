@@ -34,6 +34,6 @@ public static class Akses
     public const string Loket = "loket,manajer,admin";
     public const string Pemantau = "manajer,bia,admin";
     public const string LihatInspeksi = "operator,manajer,bia,admin";
-    public const string LihatLaporan = "operator,teknisi,manajer,bia,admin";
+    public const string LihatLaporan = "operator,teknisi,manajer,loket,bia,admin";
     public const string Admin = "admin";
 }

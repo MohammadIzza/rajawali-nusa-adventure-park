@@ -23,7 +23,7 @@ public class SidebarViewComponent(RajawaliDbContext db) : ViewComponent
         {
             ("/dashboard", "Beranda", semua),
             ("/inspeksi", "Inspeksi harian", [Peran.Operator, Peran.Manajer, Peran.Bia, Peran.Admin]),
-            ("/laporan", u.Peran == Peran.Teknisi ? "Antrean perbaikan" : "Laporan kerusakan", [Peran.Operator, Peran.Teknisi, Peran.Manajer, Peran.Bia, Peran.Admin]),
+            ("/laporan", u.Peran == Peran.Teknisi ? "Antrean perbaikan" : "Laporan kerusakan", [Peran.Operator, Peran.Teknisi, Peran.Manajer, Peran.Loket, Peran.Bia, Peran.Admin]),
             ("/wahana", "Status wahana", semua),
             ("/notifikasi", "Notifikasi", [Peran.Loket, Peran.Manajer, Peran.Admin]),
             ("/rekomendasi", "Wahana alternatif", [Peran.Loket, Peran.Manajer, Peran.Admin]),
