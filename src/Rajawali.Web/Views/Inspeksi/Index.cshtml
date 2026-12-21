@@ -1,127 +1,128 @@
 @model InspeksiDaftarVm
 @{
-    ViewData["Title"] = "Inspeksi harian";
+    ViewData["Title"] = "Inspeksi Harian";
+    ViewData["Crumb"] = "Checklist 5 Item";
     var f = Model.Form;
 }
 <partial name="_Kepala" model="Model.Kepala" />
 
 @if (f is not null)
 {
-    var pilihan = f.Papan.FirstOrDefault(p => p.W.Id == f.WahanaId);
-    <section class="app-panel app-panel--plain" id="form">
-        <header class="app-panel__intro">
-            <div>
-                <p class="eyebrow">FR-01 · Checklist inspeksi</p>
-                <h2>Isi checklist sebelum taman dibuka</h2>
-                <p class="app-panel__text">Pilih wahana, nilai kelima item. Hasil Layak hanya bila semua OK — satu item Tidak berarti wahana ditutup sementara.</p>
-            </div>
-        </header>
-        <form method="post" action="/inspeksi" class="form" data-checklist style="display:flex;flex-direction:column;gap:1.4rem">
+    <div class="card card-custom gutter-b" id="form">
+        <div class="card-header">
+            <div class="card-title"><h3 class="card-label">Checklist Inspeksi <small>FR-01 · isi sebelum taman dibuka</small></h3></div>
+            <div class="card-toolbar"><button type="button" class="btn btn-light-success font-weight-bold btn-sm" data-semua-ok form="form_checklist">Tandai Semua OK</button></div>
+        </div>
+        <form method="post" action="/inspeksi" class="form raja-checklist" data-checklist id="form_checklist">
             @Html.AntiForgeryToken()
-            <div class="form__row" style="max-width:28rem">
-                <label class="t-t-sm" for="wahanaId">Wahana</label>
-                <select id="wahanaId" name="wahanaId" class="form__control" required>
-                    <option value="">Pilih wahana…</option>
-                    @foreach (var p in f.Papan)
-                    {
-                        <option value="@p.W.Id" selected="@(p.W.Id == f.WahanaId)">@p.W.Id · @p.W.Nama@(p.InspeksiHariIni is null ? "" : $" — sudah: {p.InspeksiHariIni}")</option>
-                    }
-                </select>
-            </div>
-
-            <div>
-                <div style="display:flex;justify-content:space-between;align-items:end;gap:1rem;margin-bottom:.6rem;flex-wrap:wrap">
-                    <p class="eyebrow" style="margin:0">Lima item checklist</p>
-                    <button type="button" class="tautan-aksi" data-semua-ok>Tandai semua OK</button>
+            <div class="card-body">
+                <div class="form-group row">
+                    <label class="col-lg-2 col-form-label font-weight-bold" for="wahanaId">Wahana</label>
+                    <div class="col-lg-6">
+                        <select id="wahanaId" name="wahanaId" class="form-control form-control-solid" required>
+                            <option value="">Pilih wahana…</option>
+                            @foreach (var p in f.Papan)
+                            {
+                                <option value="@p.W.Id" selected="@(p.W.Id == f.WahanaId)">@p.W.Id · @p.W.Nama@(p.InspeksiHariIni is null ? "" : $" — sudah: {p.InspeksiHariIni}")</option>
+                            }
+                        </select>
+                        <span class="form-text text-muted">Hasil Layak hanya bila kelima item OK. Satu item Tidak → wahana ditutup sementara.</span>
+                    </div>
                 </div>
-                <div class="checklist">
-                    @for (var i = 0; i < Aturan.Checklist.Length; i++)
-                    {
-                        var c = Aturan.Checklist[i];
-                        var v = f.Nilai.GetValueOrDefault(c.Kunci);
-                        <div class="checklist__item" data-label="@c.Label">
-                            <span class="checklist__no">0@(i + 1)</span>
-                            <span class="checklist__label">@c.Label<span class="checklist__bantu">@c.Bantu</span></span>
-                            <span class="checklist__pilih" role="radiogroup" aria-label="@c.Label">
-                                <input type="radio" id="@(c.Kunci)_ok" name="@c.Kunci" value="ok" checked="@(v == "ok")" required />
-                                <label for="@(c.Kunci)_ok">OK</label>
-                                <input type="radio" id="@(c.Kunci)_tidak" name="@c.Kunci" value="tidak" checked="@(v == "tidak")" />
-                                <label for="@(c.Kunci)_tidak">Tidak</label>
-                            </span>
+                <div class="separator separator-dashed my-6"></div>
+                @for (var i = 0; i < Aturan.Checklist.Length; i++)
+                {
+                    var c = Aturan.Checklist[i];
+                    var v = f.Nilai.GetValueOrDefault(c.Kunci);
+                    <div class="d-flex align-items-center flex-wrap py-4 border-bottom" data-item="@c.Label">
+                        <span class="symbol symbol-40 symbol-light-primary mr-5"><span class="symbol-label font-weight-bolder text-primary">0@(i + 1)</span></span>
+                        <div class="d-flex flex-column flex-grow-1 mr-4 my-2">
+                            <span class="font-weight-bolder text-dark-75 font-size-lg">@c.Label</span>
+                            <span class="text-muted font-weight-bold">@c.Bantu</span>
                         </div>
-                    }
+                        <div class="btn-group btn-group-toggle my-2" role="radiogroup" aria-label="@c.Label">
+                            <label class="btn btn-outline-success font-weight-bold @(v == "ok" ? "active" : "")">
+                                <input type="radio" name="@c.Kunci" value="ok" id="@(c.Kunci)_ok" checked="@(v == "ok")" required /> <i class="flaticon2-check-mark icon-sm"></i> OK
+                            </label>
+                            <label class="btn btn-outline-danger font-weight-bold @(v == "tidak" ? "active" : "")">
+                                <input type="radio" name="@c.Kunci" value="tidak" id="@(c.Kunci)_tidak" checked="@(v == "tidak")" /> <i class="flaticon2-cross icon-sm"></i> Tidak
+                            </label>
+                        </div>
+                    </div>
+                }
+                <div class="mt-8" data-pratinjau aria-live="polite"></div>
+                <div class="form-group mt-6 mb-0" data-catatan hidden>
+                    <label class="font-weight-bold" for="catatan">Temuan pada item yang tidak lolos <span class="text-danger">*</span></label>
+                    <textarea id="catatan" name="catatan" class="form-control form-control-solid" rows="3" maxlength="500" placeholder="mis. Rem cadangan tidak menahan pada uji putaran kedua.">@f.Catatan</textarea>
                 </div>
+                @if (f.Galat is not null)
+                {
+                    <div class="alert alert-custom alert-light-danger mt-6 mb-0" role="alert"><div class="alert-icon"><i class="flaticon-warning"></i></div><div class="alert-text">@f.Galat</div></div>
+                }
             </div>
-
-            <div class="pratinjau-hasil" aria-live="polite"><span>0 dari 5 item terisi.</span></div>
-
-            <div class="form__row" data-catatan hidden>
-                <label class="t-t-sm" for="catatan">Temuan pada item yang tidak lolos (wajib)</label>
-                <textarea id="catatan" name="catatan" class="form__control" rows="3" maxlength="500" placeholder="mis. Rem cadangan tidak menahan pada uji putaran kedua.">@f.Catatan</textarea>
+            <div class="card-footer d-flex justify-content-end">
+                <button type="submit" class="btn btn-primary font-weight-bolder px-9">Simpan Hasil Inspeksi</button>
             </div>
-
-            @if (f.Galat is not null)
-            {
-                <p role="alert" class="galat-form">@f.Galat</p>
-            }
-            <div class="form__action">@Tema.Tombol("Simpan hasil inspeksi", proses: "Menyimpan…")</div>
         </form>
-    </section>
+    </div>
 }
 
 @if (Model.BelumDiinspeksi.Count > 0)
 {
-    <section class="app-panel@(f is null ? " app-panel--plain" : "")">
-        <header class="app-panel__intro">
-            <div>
-                <p class="eyebrow">Belum diinspeksi</p>
-                <h2>@Model.BelumDiinspeksi.Count wahana belum diperiksa hari ini</h2>
-            </div>
-        </header>
-        <div style="display:flex;flex-wrap:wrap;gap:.5rem">
+    <div class="card card-custom gutter-b">
+        <div class="card-header border-0 pt-5"><h3 class="card-title align-items-start flex-column">
+            <span class="card-label font-weight-bolder text-dark">Belum Diinspeksi</span>
+            <span class="text-muted mt-3 font-weight-bold font-size-sm">@Model.BelumDiinspeksi.Count wahana belum diperiksa hari ini</span></h3></div>
+        <div class="card-body pt-2 d-flex flex-wrap">
             @foreach (var p in Model.BelumDiinspeksi)
             {
-                <a class="tautan-aksi" href="@(Model.BolehIsi ? $"/inspeksi?wahana={p.W.Id}#form" : $"/wahana/{p.W.Id}")">@Tema.IkonWahana(p.W.Id, p.W.Kategori, 20) @p.W.Nama</a>
+                <a class="btn btn-light-warning font-weight-bold mr-3 mb-3 d-inline-flex align-items-center" href="@(Model.BolehIsi ? $"/inspeksi?wahana={p.W.Id}#form" : $"/wahana/{p.W.Id}")">@Tema.IkonWahana(p.W.Id, p.W.Kategori, 20)<span class="ml-2">@p.W.Nama</span></a>
             }
         </div>
-    </section>
+    </div>
 }
 
-<section class="app-panel">
-    <header class="app-panel__intro">
-        <div>
-            <p class="eyebrow">Riwayat</p>
-            <h2>Hasil inspeksi @Waktu.Tanggal(Model.Tanggal)</h2>
+<div class="card card-custom gutter-b">
+    <div class="card-header border-0 py-5">
+        <h3 class="card-title align-items-start flex-column"><span class="card-label font-weight-bolder text-dark">Hasil Inspeksi</span>
+            <span class="text-muted mt-3 font-weight-bold font-size-sm">@Waktu.HariPanjang(Model.Tanggal)</span></h3>
+        <div class="card-toolbar">
+            <form method="get" action="/inspeksi" class="d-flex align-items-center">
+                <input type="date" name="tanggal" value="@Model.Tanggal.ToString("yyyy-MM-dd")" max="@Waktu.HariIni.ToString("yyyy-MM-dd")" class="form-control form-control-solid form-control-sm mr-2" aria-label="Tanggal" />
+                <button class="btn btn-light-primary btn-sm font-weight-bold" type="submit">Tampilkan</button>
+            </form>
         </div>
-        <form method="get" action="/inspeksi" style="display:flex;gap:.5rem;align-items:center" data-bebas>
-            <input type="date" name="tanggal" value="@Model.Tanggal.ToString("yyyy-MM-dd")" max="@Waktu.HariIni.ToString("yyyy-MM-dd")" class="form__control" style="width:auto" aria-label="Tanggal" />
-            <button class="tautan-aksi" type="submit">Lihat</button>
-        </form>
-    </header>
-    @if (Model.Data.Count == 0)
-    {
-        <p class="app-empty">Belum ada inspeksi pada tanggal ini.</p>
-    }
-    else
-    {
-        <div class="tabel-gulir">
-            <table class="tabel-raja">
-                <thead><tr><th>ID Inspeksi</th><th>Wahana</th><th>Operator</th><th>Item</th><th>Hasil</th><th>Selesai</th></tr></thead>
-                <tbody>
-                    @foreach (var i in Model.Data)
-                    {
-                        var item = Aturan.ItemDari(i);
-                        <tr>
-                            <td><a href="/inspeksi/@i.Id">@i.Id</a></td>
-                            <td><b>@i.Wahana.Nama</b></td>
-                            <td>@i.Operator.Nama<br /><span class="redup" style="font-size:.78rem">@i.OperatorId</span></td>
-                            <td class="angka">@item.Count(x => x.Value)/5 OK</td>
-                            <td>@Tema.Pil(i.Hasil, kecil: true)</td>
-                            <td class="angka">@Waktu.Jam(i.JamSelesai) @if (!i.TepatWaktu) { <span class="status-pill status-pill--kecil" data-status="Sedang">terlambat</span> }</td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
-    }
-</section>
+    </div>
+    <div class="card-body pt-0 pb-3">
+        @if (Model.Data.Count == 0)
+        {
+            <div class="text-center text-muted py-10">Belum ada inspeksi pada tanggal ini.</div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-head-custom table-head-bg table-vertical-center table-hover">
+                    <thead><tr class="text-uppercase"><th class="pl-7">ID Inspeksi</th><th>Wahana</th><th>Operator</th><th>Item</th><th>Hasil</th><th class="text-right pr-7">Selesai</th></tr></thead>
+                    <tbody>
+                        @foreach (var i in Model.Data)
+                        {
+                            var ok = Aturan.ItemDari(i).Count(x => x.Value);
+                            <tr>
+                                <td class="pl-7 py-5"><a href="/inspeksi/@i.Id" class="text-dark-75 font-weight-bolder text-hover-primary">@i.Id</a></td>
+                                <td><span class="d-inline-flex align-items-center">@Tema.IkonWahana(i.WahanaId, i.Wahana.Kategori, 24)<span class="ml-3 text-dark-75 font-weight-bolder">@i.Wahana.Nama</span></span></td>
+                                <td><span class="text-dark-75 font-weight-bold d-block">@i.Operator.Nama</span><span class="text-muted font-weight-bold">@i.OperatorId</span></td>
+                                <td style="min-width:120px">
+                                    <div class="d-flex flex-column w-100"><span class="text-muted mr-2 font-size-sm font-weight-bold">@ok/5 OK</span>
+                                        <div class="progress progress-xs w-100"><div class="progress-bar bg-@(ok == 5 ? "success" : "danger")" style="width:@(ok * 20)%"></div></div></div>
+                                </td>
+                                <td>@Tema.Pil(i.Hasil, kecil: true)</td>
+                                <td class="text-right pr-7"><span class="text-dark-75 font-weight-bolder">@Waktu.Jam(i.JamSelesai)</span>
+                                    @if (!i.TepatWaktu) { <span class="label label-inline label-light-warning font-weight-bold ml-1">terlambat</span> }</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
