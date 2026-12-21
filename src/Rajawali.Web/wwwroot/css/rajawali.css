@@ -34,7 +34,8 @@
 
 /* ══ Halaman masuk ═════════════════════════════════════════════════════════════════════════════
    Satu kartu putih di tengah, di atas gradasi yang sama dengan header aplikasi (bg-10.jpg). */
-.raja-masuk {background-size: cover; background-position: center; background-color: #3F6AD8}
+.raja-masuk {background-color: #EEF0F8; background-repeat: no-repeat; background-position: center top; background-size: 100% 50vh}
+@media (max-width: 991.98px) {.raja-masuk {background-size: auto 45vh}}
 .raja-masuk__kartu {width: 100%; max-width: 440px; border-radius: 1rem}
 .raja-id {text-transform: uppercase}
 .raja-id::placeholder {text-transform: none}
