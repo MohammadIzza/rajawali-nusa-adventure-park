@@ -85,4 +85,15 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.MapStaticAssets();
 app.MapControllers();
+
+// Dipakai pipeline CD dan pemantauan: 200 bila aplikasi hidup dan basis data terjangkau.
+// VERSION ditulis skrip rilis (hash commit) di folder publish.
+var versi = File.Exists(Path.Combine(AppContext.BaseDirectory, "VERSION"))
+    ? File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "VERSION")).Trim() : "dev";
+app.MapGet("/healthz", async (RajawaliDbContext db) =>
+{
+    var dbOk = await db.Database.CanConnectAsync();
+    return Results.Json(new { status = dbOk ? "ok" : "db-down", versi, waktu = DateTime.UtcNow },
+        statusCode: dbOk ? 200 : 503);
+});
 app.Run();
