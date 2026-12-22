@@ -56,6 +56,8 @@ public class AkunController(RajawaliDbContext db, IConfiguration config) : Contr
         return Redirect("/dashboard");
     }
 
-    [HttpGet("/galat/{kode:int?}")]
+    // Semua metode: pengecualian / kode status dari POST dieksekusi ulang ke sini dengan metode aslinya.
+    [Route("/galat/{kode:int?}")]
+    [IgnoreAntiforgeryToken]
     public IActionResult Galat(int? kode) => View("Galat", kode ?? 500);
 }

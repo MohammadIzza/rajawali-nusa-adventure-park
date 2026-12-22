@@ -414,4 +414,4 @@ Versi sebelumnya selalu disimpan di `publish.prev/` dan dipulihkan otomatis bila
 
 ---
 
-**Kelompok Rajawali** · Bootcamp 6.0 PTFI MIS Internship Program · FRD v1 disusun oleh BSA Nova Kurnia Putri.
+**Kelompok Rajawali** · Bootcamp 6.0 PTFI MIS Internship Program.
