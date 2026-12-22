@@ -159,7 +159,19 @@ public class LaporanController(RajawaliDbContext db, DataRajawali data, StatusWa
                 return await TampilDetail(id, "Laporan ini ditangani teknisi lain.");
             if (catatan.Length == 0) return await TampilDetail(id, "Tuliskan tindakan perbaikan sebelum menandai Selesai.");
             l.SelesaiAt = kini;
-            l.DurasiTutupJam = Aturan.DurasiTutupJam(l.DibuatAt, kini);
+
+            var waktuMulaiTutup = l.DibuatAt;
+            if (l.InspeksiId is not null)
+            {
+                var jamInspeksi = await Db.Inspeksi
+                    .Where(i => i.Id == l.InspeksiId && i.WahanaId == l.WahanaId && i.Hasil == "Tidak Layak")
+                    .Select(i => (DateTime?)i.JamSelesai)
+                    .FirstOrDefaultAsync();
+
+                waktuMulaiTutup = jamInspeksi ?? l.DibuatAt;
+            }
+
+            l.DurasiTutupJam = Aturan.DurasiTutupJam(waktuMulaiTutup, kini);
             l.CatatanPerbaikan = catatan;
         }
         l.Status = ke;

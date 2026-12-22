@@ -89,6 +89,10 @@ public class InspeksiController(RajawaliDbContext db, DataRajawali data, StatusW
         await Db.SaveChangesAsync();
         await status.TerapkanAsync(wahanaId, kini);
         await trx.CommitAsync();
+
+        if (hasil == "Tidak Layak")
+            return Redirect($"/laporan/baru?inspeksi={id}");
+
         return Redirect($"/inspeksi/{id}?baru=1");
     }
 
