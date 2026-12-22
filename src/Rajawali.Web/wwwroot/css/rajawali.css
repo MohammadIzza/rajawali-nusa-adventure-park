@@ -61,3 +61,8 @@ html:has(.raja-masuk), .raja-masuk {height: 100%; overflow: hidden; overscroll-b
 }
 .raja-id {text-transform: uppercase}
 .raja-id::placeholder {text-transform: none}
+
+/* Menu samping tetap terlihat saat konten digulir (desktop). */
+@media (min-width: 992px) {
+  .aside-static .aside {position: sticky; top: 25px; align-self: flex-start; max-height: calc(100vh - 50px); overflow-y: auto}
+}

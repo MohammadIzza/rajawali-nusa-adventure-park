@@ -30,7 +30,7 @@
 }
 <div class="aside aside-left d-flex flex-column flex-row-auto" id="kt_aside">
     <div class="aside-menu-wrapper flex-column-fluid" id="kt_aside_menu_wrapper">
-        <div id="kt_aside_menu" class="aside-menu aside-menu-dropdown min-h-lg-800px" data-menu-vertical="1" data-menu-dropdown="1" data-menu-scroll="0" data-menu-dropdown-timeout="500">
+        <div id="kt_aside_menu" class="aside-menu aside-menu-dropdown" data-menu-vertical="1" data-menu-dropdown="1" data-menu-scroll="0" data-menu-dropdown-timeout="500">
             <ul class="menu-nav">
                 @foreach (var l in Model.Utama.Where(l => l.Href == "/dashboard")) { Item(l); }
 
