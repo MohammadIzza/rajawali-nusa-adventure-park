@@ -15,9 +15,10 @@ public class RekomendasiController(RajawaliDbContext db, DataRajawali data) : Da
     public async Task<IActionResult> Index(string? asal, int? tinggi)
     {
         var papan = await data.PapanAsync();
-        var a = papan.FirstOrDefault(p => p.W.Id == asal)?.W;
-        // Tanpa pilihan: pakai wahana tutup pertama supaya halaman langsung berguna.
-        a ??= asal is null ? papan.FirstOrDefault(p => p.W.StatusOperasional != StatusWahana.Buka)?.W : null;
+        var tutup = papan.Where(p => p.W.StatusOperasional != StatusWahana.Buka);
+        var a = asal is null ? tutup.FirstOrDefault()?.W : tutup.FirstOrDefault(p => p.W.Id == asal)?.W;
+        if(asal is not null && a is null) return Redirect("/rekomendasi");
+
         tinggi = tinggi is null ? null : Math.Clamp(tinggi.Value, 50, 250);
         return View(new RekomendasiVm
         {
@@ -32,7 +33,7 @@ public class RekomendasiController(RajawaliDbContext db, DataRajawali data) : Da
     {
         var u = await SayaAsync();
         var papan = await data.PapanAsync();
-        var a = papan.FirstOrDefault(p => p.W.Id == asal)?.W;
+        var a = papan.FirstOrDefault(p => p.W.Id == asal && p.W.StatusOperasional != StatusWahana.Buka)?.W;
         if (a is null) return Redirect("/rekomendasi");
         tinggi = tinggi is null ? null : Math.Clamp(tinggi.Value, 50, 250);
         var hasil = Aturan.RekomendasiAlternatif(a, papan.Select(p => p.W), tinggi).Take(5);
