@@ -29,11 +29,8 @@
                         {
                             @foreach (var p in tutup)
                             {
-                                <option value="@p.W.Id" selected="@(p.W.Id == a?.Id)">
-                                    @p.W.Nama = @p.W.StatusOperasional
-                                </option>
+                                <option value="@p.W.Id" selected="@(p.W.Id == a?.Id)">@p.W.Nama — @p.W.StatusOperasional</option>
                             }
-                                }
                         }
                     </select>
                 </div>
