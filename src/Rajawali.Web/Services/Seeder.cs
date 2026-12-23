@@ -36,9 +36,6 @@ public class Seeder(RajawaliDbContext db, string sandiDemo)
         ("W12", "Seluncur Ombak", "Air", 4, 120, "Seluncuran air setinggi 20 meter dengan kolam ombak di ujungnya."),
     ];
 
-    static readonly string[] Operator = ["Andi Saputra", "Rina Wulandari", "Yosef Kogoya", "Dewi Lestari", "Bagus Pratama", "Siti Rahma",
-        "Markus Wenda", "Putri Anggraini", "Fajar Nugroho", "Maria Yikwa", "Hendra Gunawan", "Lina Marlina"];
-    static readonly string[] Teknisi = ["Agus Salim", "Benny Tabuni", "Rudi Hartono", "Yulius Magai"];
     static readonly string[] IdTeknisi = ["TK01", "TK02", "TK03", "TK04"];
 
     static readonly Dictionary<string, string[]> Temuan = new()
@@ -78,13 +75,13 @@ public class Seeder(RajawaliDbContext db, string sandiDemo)
         var hash = BCrypt.Net.BCrypt.HashPassword(sandiDemo, 10);
         void User(string id, string nama, string peran, string? wahana = null) =>
             db.Pengguna.Add(new Pengguna { Id = id, Nama = nama, Peran = peran, PasswordHash = hash, WahanaId = wahana, DibuatAt = sekarang });
-        for (var i = 0; i < 12; i++) User($"OP{i + 1:00}", Operator[i], Peran.Operator, DataWahana[i].Id);
-        for (var i = 0; i < 4; i++) User(IdTeknisi[i], Teknisi[i], Peran.Teknisi);
-        User("MGR01", "Nova Kurnia Putri", Peran.Manajer);
-        User("LKT01", "Sarah Mansawan", Peran.Loket);
-        User("LKT02", "Dimas Aditya", Peran.Loket);
-        User("BIA01", "Teguh Santoso", Peran.Bia);
-        User("ADM01", "Admin TI Nusa", Peran.Admin);
+        for (var i = 0; i < 12; i++) User($"OP{i + 1:00}", $"Operator {i + 1:00}", Peran.Operator, DataWahana[i].Id);
+        for (var i = 0; i < 4; i++) User(IdTeknisi[i], $"Teknisi {i + 1:00}", Peran.Teknisi);
+        User("MGR01", "Manajer", Peran.Manajer);
+        User("LKT01", "Loket 01", Peran.Loket);
+        User("LKT02", "Loket 02", Peran.Loket);
+        User("BIA01", "BIA", Peran.Bia);
+        User("ADM01", "Admin", Peran.Admin);
         await db.SaveChangesAsync();
 
         // ── Riwayat 30 hari ──
